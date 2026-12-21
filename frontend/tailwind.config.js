@@ -5,13 +5,14 @@ export default {
     extend: {
       // Design tokens. Change colors and type here, not inside components.
       colors: {
+        // Sampled from the Kapit-Bisig PH logo: navy roof and wordmark, blue, yellow sun, red.
         brand: {
-          50: '#effaf6',
-          100: '#d6f2e5',
-          500: '#1f9d6b',
-          600: '#178057',
-          700: '#136746',
-          900: '#0c3d2a'
+          50: '#eef5fc',
+          100: '#d6e6f7',
+          500: '#2f7bc7',
+          600: '#0756ae',
+          700: '#084991',
+          900: '#08254d'
         },
         ink: {
           DEFAULT: '#1f2933',
@@ -21,7 +22,17 @@ export default {
           DEFAULT: '#ffffff',
           subtle: '#f5f7fa'
         },
-        danger: '#b42318'
+        // Status tones. Status is always shown with a text label too, never by color alone.
+        accent: {
+          100: '#fff1c2',
+          500: '#faaa0d',
+          700: '#7a4b00'
+        },
+        success: {
+          100: '#dcf5e7',
+          700: '#14623a'
+        },
+        danger: '#bc1e2d'
       },
       fontFamily: {
         sans: [

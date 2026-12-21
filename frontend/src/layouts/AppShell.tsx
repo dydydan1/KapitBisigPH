@@ -1,6 +1,15 @@
-import { Link, Outlet } from 'react-router-dom';
+import { Link, NavLink, Outlet } from 'react-router-dom';
+import { ApiStatus } from '../components/ApiStatus';
 
-// Shared page frame: skip link, header, main content area and footer.
+const NAV_ITEMS = [
+  { to: '/', label: 'Home', end: true },
+  { to: '/requests', label: 'Requests', end: false },
+  { to: '/offers', label: 'Offers', end: false }
+] as const;
+
+// Shared page frame: skip link, header with navigation, main content area and
+// footer. The navigation wraps under the name on narrow screens, so it needs
+// no menu button.
 export function AppShell() {
   return (
     <div className="flex min-h-screen flex-col">
@@ -12,10 +21,31 @@ export function AppShell() {
       </a>
 
       <header className="border-b border-brand-100 bg-surface">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4">
-          <Link to="/" className="text-lg font-semibold text-brand-700">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 py-3">
+          <Link to="/" className="flex items-center gap-2 text-lg font-semibold text-brand-700">
+            {/* Decorative: the name next to it already says what this is. */}
+            <img src="/logo-mark.png" alt="" width={40} height={40} className="h-10 w-10" />
             Kapit-Bisig PH
           </Link>
+          <nav aria-label="Main">
+            <ul className="flex gap-1">
+              {NAV_ITEMS.map((item) => (
+                <li key={item.to}>
+                  <NavLink
+                    to={item.to}
+                    end={item.end}
+                    className={({ isActive }) =>
+                      `inline-flex min-h-[44px] items-center rounded px-3 font-medium ${
+                        isActive ? 'bg-brand-50 text-brand-900' : 'text-ink-muted hover:text-brand-700'
+                      }`
+                    }
+                  >
+                    {item.label}
+                  </NavLink>
+                </li>
+              ))}
+            </ul>
+          </nav>
         </div>
       </header>
 
@@ -24,9 +54,12 @@ export function AppShell() {
       </main>
 
       <footer className="border-t border-brand-100 bg-surface">
-        <div className="mx-auto max-w-5xl px-4 py-4 text-sm text-ink-muted">
-          For non-emergency community assistance only. In an emergency, contact official
-          emergency services.
+        <div className="mx-auto flex max-w-5xl flex-col gap-2 px-4 py-4 text-sm text-ink-muted">
+          <p>
+            For non-emergency community assistance only. In an emergency, contact official
+            emergency services.
+          </p>
+          <ApiStatus />
         </div>
       </footer>
     </div>
