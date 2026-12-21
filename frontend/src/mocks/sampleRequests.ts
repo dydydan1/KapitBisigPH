@@ -1,76 +1,83 @@
-// SAMPLE DATA FOR DEVELOPMENT AND DEMONSTRATION ONLY.
-// These requests are invented. They contain no real people, contact details
-// or street addresses. Do not replace them with real records; real data will
-// come from the backend once it exists.
+// SAMPLE DATA FOR TESTS AND DEMONSTRATION ONLY.
+// Everything here is invented and shaped like the API's responses, so tests can
+// show the pages without a server. None of it is shown to visitors: the pages read
+// real data from the API. Ids here are made up and are not database ids.
 
-import type { AssistanceRequest } from '../types/listings';
+import type { RequestListing } from '../types/api';
+import { SAMPLE_CATEGORIES } from './sampleCategories';
+import { SAMPLE_COMMUNITIES } from './sampleCommunities';
 
-export const SAMPLE_REQUESTS: readonly AssistanceRequest[] = [
+export const SAMPLE_REQUESTS: readonly RequestListing[] = [
   {
-    id: 'req-001',
+    id: '1',
     title: 'Rice and canned goods for a family of five',
     description:
       'A family in our community is short on food this week after a reduction in work hours. Rice, canned goods and cooking oil would help.',
-    categoryId: 'food-essentials',
+    details: 'Packaged, unexpired items only. Household of five, including two children.',
+    createdAt: '2026-01-06T08:00:00.000Z',
+    category: SAMPLE_CATEGORIES[0]!,
+    community: SAMPLE_COMMUNITIES[0]!,
     quantity: 'About 10 kg of rice and 10 cans',
-    communityId: 'sample-barangay-a',
-    status: 'published',
-    details: ['Packaged, unexpired items only', 'Household of five, including two children']
+    status: 'published'
   },
   {
-    id: 'req-002',
+    id: '2',
     title: 'School supplies for two grade-school students',
     description:
       'Two students need notebooks, pencils and a school bag before the next school term.',
-    categoryId: 'education',
+    details: 'Used items in good condition are welcome. Grade 3 and Grade 5 level.',
+    createdAt: '2026-01-05T08:00:00.000Z',
+    category: SAMPLE_CATEGORIES[2]!,
+    community: SAMPLE_COMMUNITIES[1]!,
     quantity: '2 sets',
-    communityId: 'sample-barangay-b',
-    status: 'matched',
-    details: ['Used items in good condition are welcome', 'Grade 3 and Grade 5 level']
+    status: 'matched'
   },
   {
-    id: 'req-003',
+    id: '3',
     title: 'Help repairing a leaking roof section',
     description:
       'A senior resident needs help patching a small leak before the rainy season. Materials are available; skilled hands are needed.',
-    categoryId: 'skills-services',
-    communityId: 'sample-barangay-a',
-    status: 'in-progress',
-    details: ['About half a day of work', 'Basic roofing or carpentry experience helps']
+    details: 'About half a day of work. Basic roofing or carpentry experience helps.',
+    createdAt: '2026-01-04T08:00:00.000Z',
+    category: SAMPLE_CATEGORIES[3]!,
+    community: SAMPLE_COMMUNITIES[0]!,
+    quantity: null,
+    status: 'in-progress'
   },
   {
-    id: 'req-004',
+    id: '4',
     title: 'Blankets and clothes after minor flooding',
     description:
       'Several households lost bedding and clothes to minor flooding. Clean blankets and basic clothing for adults and children are needed.',
-    categoryId: 'disaster-recovery',
+    details: 'Clean items only. This is a non-emergency request. It is not a rescue or dispatch request.',
+    createdAt: '2026-01-03T08:00:00.000Z',
+    category: SAMPLE_CATEGORIES[5]!,
+    community: SAMPLE_COMMUNITIES[2]!,
     quantity: 'About 12 blankets',
-    communityId: 'sample-barangay-c',
-    status: 'published',
-    details: [
-      'Clean items only',
-      'This is a non-emergency request. It is not a rescue or dispatch request.'
-    ]
+    status: 'published'
   },
   {
-    id: 'req-005',
+    id: '5',
     title: 'Volunteers to pack relief goods',
     description:
       'The barangay is packing food packs for distribution this weekend and needs extra hands for sorting and packing.',
-    categoryId: 'volunteer-time',
+    details: 'About three hours. Group activity, coordinated by the community.',
+    createdAt: '2026-01-02T08:00:00.000Z',
+    category: SAMPLE_CATEGORIES[4]!,
+    community: SAMPLE_COMMUNITIES[1]!,
     quantity: '6 volunteers',
-    communityId: 'sample-barangay-b',
-    status: 'published',
-    details: ['About three hours', 'Group activity, coordinated by the community']
+    status: 'published'
   },
   {
-    id: 'req-006',
+    id: '6',
     title: 'Household items for a new home',
     description:
       'A family moving into a small rental needs basic household items such as pots, plates and a sleeping mat.',
-    categoryId: 'clothing-household',
-    communityId: 'sample-barangay-c',
-    status: 'completed',
-    details: ['Condition should be described by the giver', 'Request is closed. Shown for reference.']
+    details: 'Condition should be described by the giver. Request is closed. Shown for reference.',
+    createdAt: '2026-01-01T08:00:00.000Z',
+    category: SAMPLE_CATEGORIES[1]!,
+    community: SAMPLE_COMMUNITIES[2]!,
+    quantity: null,
+    status: 'completed'
   }
 ];

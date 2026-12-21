@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CATEGORIES } from '../types/listings';
+import { SAMPLE_CATEGORIES } from './sampleCategories';
 import { SAMPLE_COMMUNITIES } from './sampleCommunities';
 import { SAMPLE_OFFERS } from './sampleOffers';
 import { SAMPLE_REQUESTS } from './sampleRequests';
@@ -16,20 +16,24 @@ describe('sample data safety', () => {
   it('contains no street addresses', () => {
     expect(allText).not.toMatch(/\b(street|st\.|avenue|ave\.|road|rd\.|blk|block|lot)\b/i);
   });
+
+  it('carries no review state, because the API never returns it', () => {
+    expect(allText).not.toMatch(/review|pending|rejected/i);
+  });
 });
 
 describe('sample data integrity', () => {
   it('points every listing at a known community and category', () => {
-    const communityIds = SAMPLE_COMMUNITIES.map((community) => community.id);
-    const categoryIds: string[] = CATEGORIES.map((category) => category.id);
     for (const listing of [...SAMPLE_REQUESTS, ...SAMPLE_OFFERS]) {
-      expect(communityIds).toContain(listing.communityId);
-      expect(categoryIds).toContain(listing.categoryId);
+      expect(SAMPLE_COMMUNITIES).toContainEqual(listing.community);
+      expect(SAMPLE_CATEGORIES).toContainEqual(listing.category);
     }
   });
 
-  it('uses unique ids', () => {
-    const ids = [...SAMPLE_REQUESTS, ...SAMPLE_OFFERS].map((listing) => listing.id);
-    expect(new Set(ids).size).toBe(ids.length);
+  it('uses unique ids within requests and within offers', () => {
+    for (const list of [SAMPLE_REQUESTS, SAMPLE_OFFERS]) {
+      const ids = list.map((listing) => listing.id);
+      expect(new Set(ids).size).toBe(ids.length);
+    }
   });
 });

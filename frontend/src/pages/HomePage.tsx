@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ButtonLink } from '../components/ButtonLink';
-import { CATEGORIES, OFFER_TYPES } from '../types/listings';
+import { KindsOfHelp } from '../components/KindsOfHelp';
+import { useCategories } from '../hooks/useListings';
 
 // Plan section 6, "Core User Journeys", in plain words.
 const HOW_IT_WORKS = [
@@ -47,6 +48,8 @@ const lightLinkClasses =
   'inline-flex min-h-[44px] items-center justify-center rounded-md bg-white px-5 py-2 font-semibold text-brand-900 hover:bg-brand-50';
 
 export function HomePage() {
+  const categories = useCategories();
+
   return (
     <div className="space-y-12">
       <section className="space-y-5">
@@ -91,29 +94,7 @@ export function HomePage() {
         </ol>
       </section>
 
-      <section aria-labelledby="kinds-of-help" className="space-y-4">
-        <h2 id="kinds-of-help" className="text-2xl font-bold text-brand-900">
-          Kinds of help
-        </h2>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="rounded-lg border border-brand-100 bg-surface p-4">
-            <h3 className="mb-2 font-semibold text-brand-900">What people ask for</h3>
-            <ul className="list-disc space-y-1 pl-5 text-ink-muted">
-              {CATEGORIES.map((category) => (
-                <li key={category.id}>{category.label}</li>
-              ))}
-            </ul>
-          </div>
-          <div className="rounded-lg border border-brand-100 bg-surface p-4">
-            <h3 className="mb-2 font-semibold text-brand-900">What people can offer</h3>
-            <ul className="list-disc space-y-1 pl-5 text-ink-muted">
-              {OFFER_TYPES.map((type) => (
-                <li key={type.id}>{type.label}</li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </section>
+      <KindsOfHelp categories={categories.state} onRetry={categories.reload} />
 
       <section aria-labelledby="community" className="space-y-4">
         <h2 id="community" className="text-2xl font-bold text-brand-900">

@@ -1,12 +1,9 @@
-import { SAMPLE_COMMUNITIES } from '../mocks/sampleCommunities';
-import { CATEGORIES, labelFor } from '../types/listings';
-import type { AssistanceRequest } from '../types/listings';
+import type { RequestListing } from '../types/api';
 import { Badge } from './Badge';
 import { ListingCard } from './ListingCard';
 import { RequestStatusBadge } from './RequestStatusBadge';
 
-export function RequestCard({ request }: { request: AssistanceRequest }) {
-  const community = SAMPLE_COMMUNITIES.find((item) => item.id === request.communityId);
+export function RequestCard({ request }: { request: RequestListing }) {
   return (
     <ListingCard
       to={`/requests/${request.id}`}
@@ -15,10 +12,10 @@ export function RequestCard({ request }: { request: AssistanceRequest }) {
       badges={
         <>
           <RequestStatusBadge status={request.status} />
-          <Badge tone="neutral">{labelFor(CATEGORIES, request.categoryId)}</Badge>
+          <Badge tone="neutral">{request.category.label}</Badge>
         </>
       }
-      meta={community ? `${community.name}, ${community.city}` : 'Community not listed'}
+      meta={`${request.community.name}, ${request.community.city}`}
     />
   );
 }

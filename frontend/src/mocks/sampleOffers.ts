@@ -1,78 +1,89 @@
-// SAMPLE DATA FOR DEVELOPMENT AND DEMONSTRATION ONLY.
-// These offers are invented. They contain no real people, contact details or
-// street addresses. Do not replace them with real records.
+// SAMPLE DATA FOR TESTS AND DEMONSTRATION ONLY.
+// Everything here is invented and shaped like the API's responses, so tests can
+// show the pages without a server. None of it is shown to visitors: the pages read
+// real data from the API. Ids here are made up and are not database ids.
 
-import type { AssistanceOffer } from '../types/listings';
+import type { OfferListing } from '../types/api';
+import { SAMPLE_CATEGORIES } from './sampleCategories';
+import { SAMPLE_COMMUNITIES } from './sampleCommunities';
 
-export const SAMPLE_OFFERS: readonly AssistanceOffer[] = [
+export const SAMPLE_OFFERS: readonly OfferListing[] = [
   {
-    id: 'off-001',
+    id: '1',
     title: 'Groceries from a community pantry drive',
     description:
       'A neighborhood group has extra rice, noodles and canned goods collected from a recent drive.',
+    details: 'Packaged, unexpired items only.',
+    createdAt: '2026-01-06T08:00:00.000Z',
+    category: SAMPLE_CATEGORIES[0]!,
+    community: SAMPLE_COMMUNITIES[0]!,
     type: 'goods',
-    categoryId: 'food-essentials',
-    communityId: 'sample-barangay-a',
     availability: 'Available this month',
-    quantityLimit: 'Up to 8 household packs',
-    details: ['Packaged, unexpired items only']
+    quantityLimit: 'Up to 8 household packs'
   },
   {
-    id: 'off-002',
+    id: '2',
     title: 'Free tutoring in math and reading',
     description:
       'A retired teacher offers weekly tutoring for grade-school students, in small groups.',
+    details: 'Group sessions in a public community space.',
+    createdAt: '2026-01-05T08:00:00.000Z',
+    category: SAMPLE_CATEGORIES[2]!,
+    community: SAMPLE_COMMUNITIES[1]!,
     type: 'skills',
-    categoryId: 'education',
-    communityId: 'sample-barangay-b',
     availability: 'Weekday afternoons',
-    quantityLimit: 'Up to 6 students',
-    details: ['Group sessions in a public community space']
+    quantityLimit: 'Up to 6 students'
   },
   {
-    id: 'off-003',
+    id: '3',
     title: 'Basic home repairs',
     description:
       'A volunteer with carpentry experience can help with small repairs such as doors, shelves and minor roof patches.',
+    details: 'Materials are not included. Scope is agreed before any work starts.',
+    createdAt: '2026-01-04T08:00:00.000Z',
+    category: SAMPLE_CATEGORIES[3]!,
+    community: SAMPLE_COMMUNITIES[0]!,
     type: 'services',
-    categoryId: 'skills-services',
-    communityId: 'sample-barangay-a',
     availability: 'Weekends',
-    details: ['Materials are not included', 'Scope is agreed before any work starts']
+    quantityLimit: null
   },
   {
-    id: 'off-004',
+    id: '4',
     title: 'Weekend help with packing and sorting',
     description:
       'A youth group can give a few hours on weekends to pack goods or help with community clean-ups.',
+    details: 'Group activity.',
+    createdAt: '2026-01-03T08:00:00.000Z',
+    category: SAMPLE_CATEGORIES[4]!,
+    community: SAMPLE_COMMUNITIES[2]!,
     type: 'volunteer-time',
-    categoryId: 'volunteer-time',
-    communityId: 'sample-barangay-c',
     availability: 'Saturday mornings',
-    quantityLimit: 'Up to 10 volunteers',
-    details: ['Group activity']
+    quantityLimit: 'Up to 10 volunteers'
   },
   {
-    id: 'off-005',
+    id: '5',
     title: 'Clean blankets and children\'s clothes',
     description:
       'A household is giving away clean blankets and clothes for children aged 4 to 10.',
+    details: 'Items are washed and in good condition.',
+    createdAt: '2026-01-02T08:00:00.000Z',
+    category: SAMPLE_CATEGORIES[1]!,
+    community: SAMPLE_COMMUNITIES[2]!,
     type: 'goods',
-    categoryId: 'clothing-household',
-    communityId: 'sample-barangay-c',
     availability: 'Available this week',
-    quantityLimit: 'About 10 blankets',
-    details: ['Items are washed and in good condition']
+    quantityLimit: 'About 10 blankets'
   },
   {
-    id: 'off-006',
+    id: '6',
     title: 'Design help for flyers and posters',
     description:
       'A volunteer designer can prepare simple flyers or posters for community events and drives.',
+    details: 'Digital files only.',
+    createdAt: '2026-01-01T08:00:00.000Z',
+    category: SAMPLE_CATEGORIES[3]!,
+    community: SAMPLE_COMMUNITIES[1]!,
     type: 'skills',
-    categoryId: 'skills-services',
-    communityId: 'sample-barangay-b',
     availability: 'Evenings, by arrangement',
-    details: ['Digital files only']
+    quantityLimit: null
   }
 ];

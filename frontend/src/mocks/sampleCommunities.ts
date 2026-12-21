@@ -1,17 +1,12 @@
-// SAMPLE DATA FOR DEVELOPMENT AND DEMONSTRATION ONLY.
-// Every community here is invented. None is a real barangay. The pilot barangay
-// has not been selected (plan section 16, item 2).
+// SAMPLE DATA FOR TESTS AND DEMONSTRATION ONLY.
+// Everything here is invented and shaped like the API's responses, so tests can
+// show the pages without a server. None of it is shown to visitors: the pages read
+// real data from the API. Ids here are made up and are not database ids.
 
-import type { Community } from '../types/listings';
+import type { ApiCommunity } from '../types/api';
 
-export const SAMPLE_COMMUNITIES: readonly Community[] = [
-  { id: 'sample-barangay-a', name: 'Sample Barangay A', city: 'Sample City' },
-  { id: 'sample-barangay-b', name: 'Sample Barangay B', city: 'Sample City' },
-  { id: 'sample-barangay-c', name: 'Sample Barangay C', city: 'Sample City' }
+export const SAMPLE_COMMUNITIES: readonly ApiCommunity[] = [
+  { id: '1', name: 'Sample Barangay A', city: 'Sample City', province: 'Sample Province' },
+  { id: '2', name: 'Sample Barangay B', city: 'Sample City', province: 'Sample Province' },
+  { id: '3', name: 'Sample Barangay C', city: 'Sample City', province: 'Sample Province' }
 ];
-
-// The same communities in the { id, label } shape the filter dropdowns expect.
-export const SAMPLE_COMMUNITY_OPTIONS = SAMPLE_COMMUNITIES.map((community) => ({
-  id: community.id,
-  label: community.name
-}));

@@ -1,11 +1,9 @@
-import { SAMPLE_COMMUNITIES } from '../mocks/sampleCommunities';
-import { CATEGORIES, OFFER_TYPES, labelFor } from '../types/listings';
-import type { AssistanceOffer } from '../types/listings';
+import { OFFER_TYPES, labelFor } from '../types/listings';
+import type { OfferListing } from '../types/api';
 import { Badge } from './Badge';
 import { ListingCard } from './ListingCard';
 
-export function OfferCard({ offer }: { offer: AssistanceOffer }) {
-  const community = SAMPLE_COMMUNITIES.find((item) => item.id === offer.communityId);
+export function OfferCard({ offer }: { offer: OfferListing }) {
   return (
     <ListingCard
       to={`/offers/${offer.id}`}
@@ -14,10 +12,10 @@ export function OfferCard({ offer }: { offer: AssistanceOffer }) {
       badges={
         <>
           <Badge tone="brand">{labelFor(OFFER_TYPES, offer.type)}</Badge>
-          <Badge tone="neutral">{labelFor(CATEGORIES, offer.categoryId)}</Badge>
+          <Badge tone="neutral">{offer.category.label}</Badge>
         </>
       }
-      meta={`${community ? `${community.name}, ${community.city}` : 'Community not listed'} · ${offer.availability}`}
+      meta={`${offer.community.name}, ${offer.community.city} · ${offer.availability}`}
     />
   );
 }
