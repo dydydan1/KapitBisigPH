@@ -130,3 +130,32 @@ export function parseOfferListParams(query: Record<string, unknown>): OfferListP
 export function parseDetailId(value: unknown): number | undefined {
   return typeof value === 'string' && WHOLE_NUMBER.test(value) ? Number(value) : undefined;
 }
+
+export const MIN_PASSWORD_LENGTH = 12;
+export const MAX_PASSWORD_LENGTH = 128;
+export const MAX_EMAIL_LENGTH = 254;
+export const MAX_DISPLAY_NAME_LENGTH = 80;
+
+export function parseEmail(value: unknown): string {
+  const email = requireString(value, 'email').toLowerCase();
+  if (email.length > MAX_EMAIL_LENGTH || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    throw invalid('email must be a valid email address.');
+  }
+  return email;
+}
+
+// Passwords are never trimmed or otherwise changed.
+export function parsePassword(value: unknown): string {
+  if (typeof value !== 'string' || value.length < MIN_PASSWORD_LENGTH || value.length > MAX_PASSWORD_LENGTH) {
+    throw invalid(`password must be ${MIN_PASSWORD_LENGTH} to ${MAX_PASSWORD_LENGTH} characters.`);
+  }
+  return value;
+}
+
+export function parseDisplayName(value: unknown): string {
+  const name = requireString(value, 'displayName');
+  if (name.length > MAX_DISPLAY_NAME_LENGTH) {
+    throw invalid(`displayName must be at most ${MAX_DISPLAY_NAME_LENGTH} characters.`);
+  }
+  return name;
+}

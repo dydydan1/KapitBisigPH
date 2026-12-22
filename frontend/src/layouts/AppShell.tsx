@@ -1,4 +1,5 @@
 import { Link, NavLink, Outlet } from 'react-router-dom';
+import { isCoordinator, useAuth } from '../auth/authContext';
 import { ApiStatus } from '../components/ApiStatus';
 
 const NAV_ITEMS = [
@@ -11,6 +12,18 @@ const NAV_ITEMS = [
 // footer. The navigation wraps under the name on narrow screens, so it needs
 // no menu button.
 export function AppShell() {
+  const { state } = useAuth();
+  // Account links appear once the session check has answered.
+  const accountItems =
+    state.phase === 'signedIn'
+      ? [
+          ...(isCoordinator(state.session) ? [{ to: '/invitations', label: 'Invitations', end: false }] : []),
+          { to: '/account', label: 'Account', end: false }
+        ]
+      : state.phase === 'signedOut'
+        ? [{ to: '/sign-in', label: 'Sign in', end: false }]
+        : [];
+
   return (
     <div className="flex min-h-screen flex-col">
       <a
@@ -28,8 +41,8 @@ export function AppShell() {
             Kapit-Bisig PH
           </Link>
           <nav aria-label="Main">
-            <ul className="flex gap-1">
-              {NAV_ITEMS.map((item) => (
+            <ul className="flex flex-wrap gap-1">
+              {[...NAV_ITEMS, ...accountItems].map((item) => (
                 <li key={item.to}>
                   <NavLink
                     to={item.to}

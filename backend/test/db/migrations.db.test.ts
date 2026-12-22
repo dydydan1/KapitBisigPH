@@ -37,7 +37,7 @@ describe.skipIf(testTarget.status === 'skip')('migrations against the real datab
     await expect(applyMigrations(connection, [edited, ...rest])).rejects.toThrow('was changed after it was applied');
   });
 
-  it('create the four core tables and the bookkeeping table, all InnoDB', async () => {
+  it('create the listing, account and bookkeeping tables, all InnoDB', async () => {
     const [rows] = await connection.query(
       "SELECT table_name AS name, engine AS engine FROM information_schema.tables WHERE table_schema = DATABASE() ORDER BY table_name"
     );
@@ -46,7 +46,12 @@ describe.skipIf(testTarget.status === 'skip')('migrations against the real datab
       { name: 'assistance_requests', engine: 'InnoDB' },
       { name: 'categories', engine: 'InnoDB' },
       { name: 'communities', engine: 'InnoDB' },
-      { name: 'schema_migrations', engine: 'InnoDB' }
+      { name: 'community_members', engine: 'InnoDB' },
+      { name: 'invitations', engine: 'InnoDB' },
+      { name: 'schema_migrations', engine: 'InnoDB' },
+      { name: 'sessions', engine: 'InnoDB' },
+      { name: 'user_profiles', engine: 'InnoDB' },
+      { name: 'users', engine: 'InnoDB' }
     ]);
   });
 

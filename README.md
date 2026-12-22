@@ -137,6 +137,31 @@ points at exactly `kapitbisigph_test` on this computer. The migration runner and
 refuse any other target. Editing a migration file after it was applied is refused, so add a new
 file instead.
 
+## Accounts and sign-in
+
+Joining is by invitation only. Coordinators invite members by email from the app and pass
+the code to them, because the app sends no email. There is no password reset.
+
+Setup, on the local development database, after `npm run db:migrate`:
+
+1. Run `backend/grants/phase4_grants.sql` as an administrator, with your own passwords.
+2. Fill in the account lines of `backend/.env` (see `.env.example`).
+3. Create each community's first coordinator: `npm run coordinator -- create`. The script
+   asks for the community, email, name and password, and `promote`, `demote` and `remove`
+   work the same way. It never leaves a community without an active coordinator.
+
+Rolling back (local databases only, never production): run the files in `backend/rollbacks/`
+by hand, from `0010` down to `0006`. They delete all account data. Nothing runs them for you.
+
+Sign-in limits (5 failures per 15 minutes per address and email, 10 registrations per hour
+per address, 20 invitations per day per coordinator) are kept in memory: they reset on
+restart, each server instance counts separately, and someone who knows an email address can
+use up its limit from the same network address.
+
+Before production: the session cookie requires HTTPS, and `TRUST_PROXY_HOPS` must stay `0`
+until Railway's forwarding behavior is checked. Behind a proxy with `0`, all visitors look
+like one address, so the address limits would be shared by everyone.
+
 ## Environment variables
 
 Backend (`backend/.env`, see `.env.example`):
@@ -148,6 +173,11 @@ Backend (`backend/.env`, see `.env.example`):
 | `DATABASE_URL` | none | The API's read-only database account. Without it, data endpoints fail and `/health` still works |
 | `MIGRATION_DATABASE_URL` | none | Owner-run only (migrations and seed). The API never reads it |
 | `TEST_DATABASE_URL` | none | Automated database tests only. Must be exactly `kapitbisigph_test` on this computer |
+| `AUTH_DATABASE_URL` | none | Account tables only. Without it, sign-in is off |
+| `APP_ORIGIN` | none | The exact origin allowed to send account changes |
+| `SESSION_SECRET`, `INVITATION_HMAC_KEY` | none | Two different random secrets, 32 bytes or more, base64 |
+| `TRUST_PROXY_HOPS` | `0` | Proxies to trust for the client address. Keep `0` until verified |
+| `OWNER_DATABASE_URL` | none | Coordinator script only |
 | `RATE_LIMIT_WINDOW_SECONDS` | `60` | Length of the rate-limit window for public data endpoints |
 | `RATE_LIMIT_MAX_REQUESTS` | `60` | Requests allowed per client address in each window |
 
