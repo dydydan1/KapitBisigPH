@@ -7,7 +7,12 @@ const MESSAGES: Record<string, string> = {
   invitation_closed: 'That invitation was already used or revoked.',
   bad_csrf_token: 'This page is out of date. Reload it and try again.',
   not_signed_in: 'Your sign-in has ended. Please sign in again.',
-  forbidden: 'You no longer have permission to do that.'
+  forbidden: 'You no longer have permission to do that.',
+  withdrawn: 'This was withdrawn and can no longer change.',
+  own_submission: 'Another coordinator has to review your own submission.',
+  already_reviewed: 'This was already reviewed.',
+  changed: 'This was edited after you opened it. It has been reloaded, so read it again.',
+  not_found: 'This could not be found.'
 };
 
 export function describeFormError(error: unknown): string {

@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { useAuth } from '../auth/authContext';
+import { useSend } from '../auth/useSend';
 import { AsyncContent } from '../components/AsyncContent';
 import { Button } from '../components/Button';
 import { FilterSelect } from '../components/FilterSelect';
 import { Form } from '../components/Form';
 import { FormField } from '../components/FormField';
 import { useApiResource } from '../hooks/useApiResource';
-import { ApiError, getJson, postJson } from '../services/apiClient';
+import { getJson } from '../services/apiClient';
 import { describeFormError } from '../services/formErrors';
 import type { DataResponse, Invitation, NewInvitation, SessionInfo } from '../types/api';
 
@@ -20,7 +21,6 @@ const STATUS_LABELS = { pending: 'Waiting', used: 'Used', revoked: 'Revoked', ex
 const formatDate = (value: string) => new Date(value).toLocaleDateString('en-PH', { dateStyle: 'medium' });
 
 function Invitations({ session }: { session: SessionInfo }) {
-  const { refresh } = useAuth();
   const communities = session.memberships.filter((membership) => membership.role === 'coordinator');
   const [chosen, setChosen] = useState(communities[0]?.communityId ?? '');
   const communityId = communities.some((c) => c.communityId === chosen) ? chosen : (communities[0]?.communityId ?? '');
@@ -32,15 +32,7 @@ function Invitations({ session }: { session: SessionInfo }) {
     communityId
   );
 
-  // A lost session or role changes what this screen may show, so ask the server again.
-  const send = async <T,>(path: string, body: object): Promise<T> => {
-    try {
-      return await postJson<T>(path, body, session.csrfToken);
-    } catch (failure) {
-      if (failure instanceof ApiError && (failure.status === 401 || failure.status === 403)) await refresh();
-      throw failure;
-    }
-  };
+  const send = useSend();
 
   const revoke = async (id: string) => {
     setError(undefined);

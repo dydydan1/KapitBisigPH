@@ -159,3 +159,65 @@ export function parseDisplayName(value: unknown): string {
   }
   return name;
 }
+
+export type ListingKind = 'requests' | 'offers';
+
+export interface ListingInput {
+  categoryId: number;
+  title: string;
+  description: string;
+  details: string | null;
+  // requests
+  quantity: string | null;
+  // offers
+  offerType: (typeof OFFER_TYPE_VALUES)[number] | null;
+  availability: string | null;
+  quantityLimit: string | null;
+}
+
+function requiredText(value: unknown, name: string, max: number): string {
+  const text = requireString(value, name);
+  if (text.length > max) {
+    throw invalid(`${name} must be at most ${max} characters.`);
+  }
+  return text;
+}
+
+function optionalText(value: unknown, name: string, max: number): string | null {
+  if (value === undefined || value === null || (typeof value === 'string' && value.trim() === '')) {
+    return null;
+  }
+  return requiredText(value, name, max);
+}
+
+// Builds the input field by field, so nothing else in the body (owner, community, review
+// state, status) can reach the database.
+export function parseListingInput(kind: ListingKind, body: Record<string, unknown>): ListingInput {
+  const categoryId = parseDetailId(body.categoryId);
+  if (categoryId === undefined) {
+    throw invalid('categoryId must be a category.');
+  }
+  const shared = {
+    categoryId,
+    title: requiredText(body.title, 'title', 120),
+    description: requiredText(body.description, 'description', 1000),
+    details: optionalText(body.details, 'details', 500),
+    quantity: null,
+    offerType: null,
+    availability: null,
+    quantityLimit: null
+  };
+  if (kind === 'requests') {
+    return { ...shared, quantity: optionalText(body.quantity, 'quantity', 80) };
+  }
+  const offerType = OFFER_TYPE_VALUES.find((value) => value === body.offerType);
+  if (!offerType) {
+    throw invalid(`offerType must be one of: ${OFFER_TYPE_VALUES.join(', ')}.`);
+  }
+  return {
+    ...shared,
+    offerType,
+    availability: requiredText(body.availability, 'availability', 120),
+    quantityLimit: optionalText(body.quantityLimit, 'quantityLimit', 80)
+  };
+}

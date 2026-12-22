@@ -343,7 +343,7 @@ describe.skipIf(testTarget.status === 'skip')('accounts, sessions and invitation
           'UPDATE sessions SET expires_at = UTC_TIMESTAMP()',
           "UPDATE communities SET name = 'x'",
           'SELECT * FROM schema_migrations',
-          'SELECT * FROM assistance_requests',
+          'DELETE FROM assistance_requests',
           'CREATE TABLE x (id INT)'
         ]) {
           await expect(api.query(sql), sql).rejects.toThrow(/denied/i);

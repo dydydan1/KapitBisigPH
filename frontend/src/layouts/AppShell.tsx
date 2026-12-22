@@ -17,7 +17,13 @@ export function AppShell() {
   const accountItems =
     state.phase === 'signedIn'
       ? [
-          ...(isCoordinator(state.session) ? [{ to: '/invitations', label: 'Invitations', end: false }] : []),
+          { to: '/my', label: 'My listings', end: false },
+          ...(isCoordinator(state.session)
+            ? [
+                { to: '/moderation', label: 'Review', end: false },
+                { to: '/invitations', label: 'Invitations', end: false }
+              ]
+            : []),
           { to: '/account', label: 'Account', end: false }
         ]
       : state.phase === 'signedOut'

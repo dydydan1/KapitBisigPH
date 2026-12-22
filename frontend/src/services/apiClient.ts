@@ -39,9 +39,14 @@ export async function getJson<T>(path: string, signal?: AbortSignal): Promise<T>
 }
 
 // State-changing requests. The CSRF token is needed once signed in. It is kept in memory only.
-export async function postJson<T>(path: string, body: object = {}, csrfToken?: string): Promise<T> {
+export async function postJson<T>(
+  path: string,
+  body: object = {},
+  csrfToken?: string,
+  method: 'POST' | 'PUT' = 'POST'
+): Promise<T> {
   const response = await fetch(`${API_BASE_PATH}${path}`, {
-    method: 'POST',
+    method,
     headers: {
       Accept: 'application/json',
       'Content-Type': 'application/json',
