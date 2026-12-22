@@ -1,0 +1,20 @@
+import { ApiError } from './apiClient';
+
+const MESSAGES: Record<string, string> = {
+  invalid_credentials: 'Email or password is incorrect.',
+  invalid_invitation: 'This invitation is not valid for that email. Ask your coordinator for a new one.',
+  rate_limited: 'Too many attempts. Please wait a while and try again.',
+  invitation_closed: 'That invitation was already used or revoked.',
+  bad_csrf_token: 'This page is out of date. Reload it and try again.',
+  not_signed_in: 'Your sign-in has ended. Please sign in again.',
+  forbidden: 'You no longer have permission to do that.'
+};
+
+export function describeFormError(error: unknown): string {
+  if (!(error instanceof ApiError)) {
+    return 'The service could not be reached. Check your connection and try again.';
+  }
+  // Validation messages name the field and the rule, so they are shown as sent.
+  if (error.code === 'validation_error') return error.message;
+  return MESSAGES[error.code] ?? 'Something went wrong. Please try again.';
+}

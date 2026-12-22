@@ -1,7 +1,7 @@
 import { createPool } from 'mysql2/promise';
-import type { RowDataPacket } from 'mysql2/promise';
+import type { Pool, PoolConnection, ResultSetHeader, RowDataPacket } from 'mysql2/promise';
 import { parseDatabaseUrl, toConnectionOptions } from './databaseUrl';
-import type { Db, SqlParam } from './types';
+import type { AuthDb, Db, SqlParam, Tx } from './types';
 
 export interface DbHandle {
   db: Db;
@@ -24,6 +24,54 @@ export function createDb(databaseUrl: string): DbHandle {
       async query<T>(sql: string, params: readonly SqlParam[] = []): Promise<T[]> {
         const [rows] = await pool.execute<RowDataPacket[]>(sql, [...params]);
         return rows as unknown as T[];
+      }
+    },
+    close: () => pool.end()
+  };
+}
+
+export interface AuthDbHandle {
+  db: AuthDb;
+  close(): Promise<void>;
+}
+
+function runner(connection: Pool | PoolConnection): Tx {
+  return {
+    async query<T>(sql: string, params: readonly SqlParam[] = []): Promise<T[]> {
+      const [rows] = await connection.execute<RowDataPacket[]>(sql, [...params]);
+      return rows as unknown as T[];
+    },
+    async execute(sql: string, params: readonly SqlParam[] = []) {
+      const [result] = await connection.execute<ResultSetHeader>(sql, [...params]);
+      return { insertId: result.insertId, affectedRows: result.affectedRows };
+    }
+  };
+}
+
+export function createAuthDb(databaseUrl: string): AuthDbHandle {
+  const pool = createPool({
+    ...toConnectionOptions(parseDatabaseUrl(databaseUrl)),
+    timezone: 'Z',
+    connectionLimit: 5,
+    waitForConnections: true
+  });
+
+  return {
+    db: {
+      ...runner(pool),
+      async transaction<T>(work: (tx: Tx) => Promise<T>): Promise<T> {
+        const connection = await pool.getConnection();
+        try {
+          await connection.beginTransaction();
+          const result = await work(runner(connection));
+          await connection.commit();
+          return result;
+        } catch (error) {
+          await connection.rollback();
+          throw error;
+        } finally {
+          connection.release();
+        }
       }
     },
     close: () => pool.end()

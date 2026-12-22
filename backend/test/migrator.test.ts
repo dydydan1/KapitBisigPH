@@ -31,7 +31,12 @@ describe('the migration files in the repository', () => {
       '0002_create_categories.sql',
       '0003_create_assistance_requests.sql',
       '0004_create_assistance_offers.sql',
-      '0005_insert_initial_categories.sql'
+      '0005_insert_initial_categories.sql',
+      '0006_create_users.sql',
+      '0007_create_user_profiles.sql',
+      '0008_create_community_members.sql',
+      '0009_create_invitations.sql',
+      '0010_create_sessions.sql'
     ]);
   });
 

@@ -24,6 +24,14 @@ export function errorHandler(
     return;
   }
 
+  // express.json() rejects a malformed or oversized body. That is the caller's mistake.
+  const { type, status } = (err ?? {}) as { type?: unknown; status?: unknown };
+  if (typeof type === 'string' && typeof status === 'number' && status >= 400 && status < 500) {
+    const body: ErrorBody = { error: { code: 'invalid_body', message: 'The request body could not be read.' } };
+    res.status(status).json(body);
+    return;
+  }
+
   console.error('Unhandled error:', err);
   const body: ErrorBody = {
     error: { code: 'internal_error', message: 'An unexpected error occurred.' }

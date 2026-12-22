@@ -11,9 +11,11 @@
     "lint": "eslint . --ext .ts",
     "test": "vitest run",
     "db:migrate": "tsx scripts/migrate.ts",
-    "db:seed": "tsx scripts/seed.ts"
+    "db:seed": "tsx scripts/seed.ts",
+    "coordinator": "tsx scripts/coordinator.ts"
   },
   "dependencies": {
+    "argon2": "0.45.3",
     "express": "4.21.2",
     "mysql2": "3.26.1"
   },

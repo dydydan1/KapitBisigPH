@@ -121,3 +121,23 @@ export function checkMigrationTarget(input: MigrationGuardInput): GuardResult<Da
   }
   return { status: 'ok', target };
 }
+
+export interface OwnerGuardInput {
+  nodeEnv: string | undefined;
+  ownerUrl: string | undefined;
+}
+
+// The coordinator script. Local development database only, never production or a remote host.
+export function checkOwnerTarget(input: OwnerGuardInput): GuardResult<DatabaseTarget> {
+  if (input.nodeEnv === 'production') {
+    return refuse('The coordinator script does not run when NODE_ENV is "production".');
+  }
+  const target = parse(input.ownerUrl);
+  if (!target) {
+    return refuse('OWNER_DATABASE_URL is missing or is not a valid mysql:// URL.');
+  }
+  if (target.database !== DEV_DATABASE_NAME || !isLocal(target)) {
+    return refuse(`The coordinator script runs only against "${DEV_DATABASE_NAME}" on this computer.`);
+  }
+  return { status: 'ok', target };
+}

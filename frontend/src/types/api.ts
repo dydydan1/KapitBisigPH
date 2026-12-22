@@ -65,3 +65,30 @@ export interface ListResponse<T> {
   data: T[];
   page: PageInfo;
 }
+
+export interface Membership {
+  communityId: string;
+  communityName: string;
+  role: 'member' | 'coordinator';
+}
+
+export interface SessionInfo {
+  user: { email: string; displayName: string };
+  memberships: Membership[];
+  csrfToken: string;
+}
+
+export interface Invitation {
+  id: string;
+  email: string;
+  status: 'pending' | 'used' | 'revoked' | 'expired';
+  createdAt: string;
+  expiresAt: string;
+}
+
+export interface NewInvitation {
+  id: string;
+  email: string;
+  code: string;
+  expiresAt: string;
+}
