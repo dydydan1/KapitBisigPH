@@ -130,12 +130,14 @@ describe.skipIf(testTarget.status === 'skip')('owner coordinator changes and rol
   });
 
   // Last, because it drops the account tables.
-  it('rolls back 0010 to 0006 without touching Phase 3, and migrates again', async () => {
+  it('rolls back 0012 to 0006 without touching Phase 3, and migrates again', async () => {
     const snapshot = async () => {
       const result: unknown[] = [];
       for (const table of ['communities', 'categories', 'assistance_requests', 'assistance_offers']) {
         const [rows] = await admin.query(`SELECT * FROM ${table} ORDER BY id`);
-        result.push(rows);
+        // The columns 0011 and 0012 add are expected to disappear.
+        const added = ['owner_membership_id', 'withdrawn_at', 'reviewed_at', 'reviewed_by_membership_id', 'revision'];
+        result.push((rows as RowDataPacket[]).map((row) => Object.entries(row).filter(([key]) => !added.includes(key))));
       }
       return result;
     };
@@ -150,6 +152,6 @@ describe.skipIf(testTarget.status === 'skip')('owner coordinator changes and rol
     expect(tables).toHaveLength(5);
     expect(await snapshot()).toEqual(before);
     const result = await applyMigrations(admin, readMigrations());
-    expect(result.applied).toHaveLength(5);
+    expect(result.applied).toHaveLength(7);
   });
 });

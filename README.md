@@ -7,14 +7,16 @@ request, offer, match, acceptance, coordination, handover, confirmation.
 The product plan is `docs/KAPIT_BISIG_SYSTEM_PLAN.md`. It is the source of truth
 for scope. Do not overwrite it.
 
-## Status: Phase 3 (read-only data foundation, local only)
+## Status: Phase 5 (requests and offers, local only)
 
 - Phase 1: runnable frontend shell and a backend with a health endpoint.
 - Phase 2: landing page and request and offer discovery pages.
 - Phase 3: a local MySQL database, plain SQL migrations, a read-only API for
   communities, categories, requests and offers, and discovery pages that read from it.
+- Phase 4: invitation-only accounts and sign-in.
+- Phase 5: members post, edit and withdraw requests and offers; coordinators review them.
 
-Phase 3 runs on a local MySQL only (`kapitbisigph_dev` for development,
+Everything runs on a local MySQL only (`kapitbisigph_dev` for development,
 `kapitbisigph_test` for automated tests). Nothing here connects to, migrates or
 deploys to the production database.
 
@@ -23,9 +25,11 @@ utf8mb4_0900_ai_ci). The Railway production database is not verified, so the
 migrations carry no promise about it.
 
 Listings are public only after a coordinator approves them (`review_state` is
-`approved`). There is no way to create, edit or approve a listing through the API yet.
+`approved`) and are not withdrawn. Editing an approved listing hides it until it is approved
+again. Coordinators review only their own community, never their own submission, and cannot
+take down a listing once approved.
 
-Not built yet: authentication, posting, coordinator tools, contact methods and
+Not built yet: responding to a listing, contact methods and
 consent, notifications, matching, geofencing, payments, and AI features.
 
 ## Layout
@@ -149,12 +153,17 @@ Setup, on the local development database, after `npm run db:migrate`:
 3. Create each community's first coordinator: `npm run coordinator -- create`. The script
    asks for the community, email, name and password, and `promote`, `demote` and `remove`
    work the same way. It never leaves a community without an active coordinator.
+4. For requests and offers, run `backend/grants/phase5_grants.sql` as an administrator
+   (no new passwords).
 
 Rolling back (local databases only, never production): run the files in `backend/rollbacks/`
-by hand, from `0010` down to `0006`. They delete all account data. Nothing runs them for you.
+by hand, from `0012` down to `0006`. `0010` to `0006` delete all account data. `0012` and `0011`
+drop ownership, so withdrawn listings that were approved become public again. Nothing runs
+them for you.
 
 Sign-in limits (5 failures per 15 minutes per address and email, 10 registrations per hour
-per address, 20 invitations per day per coordinator) are kept in memory: they reset on
+per address, 20 invitations per day per coordinator, 30 listing creates and edits per hour
+per user) are kept in memory: they reset on
 restart, each server instance counts separately, and someone who knows an email address can
 use up its limit from the same network address.
 

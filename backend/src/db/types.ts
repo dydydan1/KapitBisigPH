@@ -1,4 +1,4 @@
-export type SqlParam = string | number;
+export type SqlParam = string | number | null;
 
 // The only database surface the API code sees. Tests pass a fake.
 export interface Db {

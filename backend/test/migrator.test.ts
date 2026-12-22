@@ -36,7 +36,9 @@ describe('the migration files in the repository', () => {
       '0007_create_user_profiles.sql',
       '0008_create_community_members.sql',
       '0009_create_invitations.sql',
-      '0010_create_sessions.sql'
+      '0010_create_sessions.sql',
+      '0011_add_request_ownership.sql',
+      '0012_add_offer_ownership.sql'
     ]);
   });
 

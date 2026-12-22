@@ -92,3 +92,33 @@ export interface NewInvitation {
   code: string;
   expiresAt: string;
 }
+
+export type ListingKind = 'requests' | 'offers';
+export type ReviewState = 'pending_review' | 'approved' | 'rejected';
+
+// A request or offer as its owner or a coordinator sees it.
+export interface MemberListing {
+  id: string;
+  communityId: string;
+  communityName: string;
+  categoryId: string;
+  categoryName: string;
+  title: string;
+  description: string;
+  details: string | null;
+  quantity: string | null;
+  status: string | null;
+  offerType: string | null;
+  availability: string | null;
+  quantityLimit: string | null;
+  reviewState: ReviewState;
+  withdrawn: boolean;
+  revision: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ReviewListing extends MemberListing {
+  submittedBy: string | null;
+  isOwn: boolean;
+}
