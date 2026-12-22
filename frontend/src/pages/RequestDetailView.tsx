@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import type { AsyncState } from '../hooks/useApiResource';
 import { Badge } from '../components/Badge';
 import { DetailList } from '../components/DetailList';
-import { DetailNotice } from '../components/DetailNotice';
+import { HelpAction } from '../components/HelpAction';
 import { ListingNotFound } from '../components/ListingNotFound';
 import { LoadingState } from '../components/LoadingState';
 import { RequestStatusBadge } from '../components/RequestStatusBadge';
@@ -62,7 +62,7 @@ export function RequestDetailView({ state }: RequestDetailViewProps) {
         />
       </div>
 
-      <DetailNotice />
+      <HelpAction requestId={request.id} status={request.status} />
     </article>
   );
 }

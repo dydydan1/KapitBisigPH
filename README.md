@@ -7,7 +7,7 @@ request, offer, match, acceptance, coordination, handover, confirmation.
 The product plan is `docs/KAPIT_BISIG_SYSTEM_PLAN.md`. It is the source of truth
 for scope. Do not overwrite it.
 
-## Status: Phase 5 (requests and offers, local only)
+## Status: Phase 6 (matching and handover, local only)
 
 - Phase 1: runnable frontend shell and a backend with a health endpoint.
 - Phase 2: landing page and request and offer discovery pages.
@@ -15,6 +15,8 @@ for scope. Do not overwrite it.
   communities, categories, requests and offers, and discovery pages that read from it.
 - Phase 4: invitation-only accounts and sign-in.
 - Phase 5: members post, edit and withdraw requests and offers; coordinators review them.
+- Phase 6: members offer help on requests; accepted offers are tracked to a handover that
+  both people confirm.
 
 Everything runs on a local MySQL only (`kapitbisigph_dev` for development,
 `kapitbisigph_test` for automated tests). Nothing here connects to, migrates or
@@ -29,7 +31,12 @@ Listings are public only after a coordinator approves them (`review_state` is
 again. Coordinators review only their own community, never their own submission, and cannot
 take down a listing once approved.
 
-Not built yet: responding to a listing, contact methods and
+A member offers help by attaching one of their approved offers to an approved request in the
+same community. The request's owner accepts or declines. A request and an offer each have
+at most one active arrangement, and neither can be edited or withdrawn during it. Either
+person can cancel before completion. No contact details are shared.
+
+Not built yet: messaging, contact methods and
 consent, notifications, matching, geofencing, payments, and AI features.
 
 ## Layout
@@ -155,15 +162,16 @@ Setup, on the local development database, after `npm run db:migrate`:
    work the same way. It never leaves a community without an active coordinator.
 4. For requests and offers, run `backend/grants/phase5_grants.sql` as an administrator
    (no new passwords).
+5. For matching and handover, run `backend/grants/phase6_grants.sql` the same way.
 
 Rolling back (local databases only, never production): run the files in `backend/rollbacks/`
-by hand, from `0012` down to `0006`. `0010` to `0006` delete all account data. `0012` and `0011`
+by hand, from `0013` down to `0006`. `0013` deletes all matching history. `0010` to `0006` delete all account data. `0012` and `0011`
 drop ownership, so withdrawn listings that were approved become public again. Nothing runs
 them for you.
 
 Sign-in limits (5 failures per 15 minutes per address and email, 10 registrations per hour
 per address, 20 invitations per day per coordinator, 30 listing creates and edits per hour
-per user) are kept in memory: they reset on
+per user, 20 offers of help per hour per user) are kept in memory: they reset on
 restart, each server instance counts separately, and someone who knows an email address can
 use up its limit from the same network address.
 

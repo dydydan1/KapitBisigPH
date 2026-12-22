@@ -12,7 +12,15 @@ const MESSAGES: Record<string, string> = {
   own_submission: 'Another coordinator has to review your own submission.',
   already_reviewed: 'This was already reviewed.',
   changed: 'This was edited after you opened it. It has been reloaded, so read it again.',
-  not_found: 'This could not be found.'
+  not_found: 'This could not be found.',
+  active_arrangement: 'Cancel the active arrangement before changing this.',
+  own_request: 'You cannot offer help on your own request.',
+  unavailable: 'This is no longer available.',
+  duplicate: 'You already have an open offer on this request.',
+  already_matched: 'This request already has an accepted offer.',
+  offer_busy: 'That offer is helping with another request right now.',
+  invalid_state: 'That step is not possible now. The status has been reloaded.',
+  already_confirmed: 'You already confirmed.'
 };
 
 export function describeFormError(error: unknown): string {

@@ -18,6 +18,7 @@ export function AppShell() {
     state.phase === 'signedIn'
       ? [
           { to: '/my', label: 'My listings', end: false },
+          { to: '/matches', label: 'Arrangements', end: false },
           ...(isCoordinator(state.session)
             ? [
                 { to: '/moderation', label: 'Review', end: false },

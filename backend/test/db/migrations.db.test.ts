@@ -42,6 +42,7 @@ describe.skipIf(testTarget.status === 'skip')('migrations against the real datab
       "SELECT table_name AS name, engine AS engine FROM information_schema.tables WHERE table_schema = DATABASE() ORDER BY table_name"
     );
     expect(rows).toEqual([
+      { name: 'assistance_matches', engine: 'InnoDB' },
       { name: 'assistance_offers', engine: 'InnoDB' },
       { name: 'assistance_requests', engine: 'InnoDB' },
       { name: 'categories', engine: 'InnoDB' },

@@ -11,6 +11,7 @@ import { asyncHandler } from '../middleware/asyncHandler';
 import { createAttemptLimiter } from '../middleware/attemptLimiter';
 import { requireCsrf, requireOrigin, requireSession } from '../middleware/session';
 import { createListingRouter } from './listings.routes';
+import { createMatchRouter } from './matches.routes';
 
 const noStore: RequestHandler = (_req, res, next) => {
   res.setHeader('Cache-Control', 'no-store');
@@ -44,5 +45,6 @@ export function createAuthRouter(context: AuthContext): Router {
   );
   router.post('/invitations/:invitationId/revoke', write, asyncHandler(revokeInvitationController(context)));
   router.use(createListingRouter(context, { read, write }));
+  router.use(createMatchRouter(context, { read, write }));
   return router;
 }

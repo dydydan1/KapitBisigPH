@@ -122,3 +122,34 @@ export interface ReviewListing extends MemberListing {
   submittedBy: string | null;
   isOwn: boolean;
 }
+
+export type MatchStatus =
+  | 'pending'
+  | 'declined'
+  | 'withdrawn'
+  | 'matched'
+  | 'in_progress'
+  | 'awaiting_confirmation'
+  | 'completed'
+  | 'cancelled';
+
+// An offer of help on a request, as either of the two people involved sees it.
+export interface Match {
+  id: string;
+  side: 'requester' | 'helper';
+  status: MatchStatus;
+  available: boolean;
+  communityName: string;
+  requesterName: string;
+  helperName: string;
+  request: { id: string; title: string; description: string; quantity: string | null };
+  offer: { id: string; title: string; description: string; availability: string; quantityLimit: string | null };
+  createdAt: string;
+  decidedAt: string | null;
+  startedAt: string | null;
+  requesterConfirmedAt: string | null;
+  helperConfirmedAt: string | null;
+  completedAt: string | null;
+  cancelledAt: string | null;
+  cancelledBy: 'requester' | 'helper' | null;
+}

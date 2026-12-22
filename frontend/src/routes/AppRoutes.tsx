@@ -2,9 +2,12 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { RequireAuth } from '../auth/RequireAuth';
 import { AppShell } from '../layouts/AppShell';
 import { AccountPage } from '../pages/AccountPage';
+import { HelpPage } from '../pages/HelpPage';
 import { HomePage } from '../pages/HomePage';
 import { InvitationsPage } from '../pages/InvitationsPage';
 import { ListingFormPage } from '../pages/ListingFormPage';
+import { MatchesPage } from '../pages/MatchesPage';
+import { MatchPage } from '../pages/MatchPage';
 import { ModerationPage } from '../pages/ModerationPage';
 import { MyListingsPage } from '../pages/MyListingsPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
@@ -30,6 +33,9 @@ export function AppRoutes() {
         <Route path="register" element={<RegisterPage />} />
         <Route element={<RequireAuth />}>
           <Route path="account" element={<AccountPage />} />
+          <Route path="requests/:requestId/help" element={<HelpPage />} />
+          <Route path="matches" element={<MatchesPage />} />
+          <Route path="matches/:matchId" element={<MatchPage />} />
           <Route path="my" element={<Navigate to="/my/requests" replace />} />
           {(['requests', 'offers'] as const).map((kind) => (
             <Route key={kind} path={`my/${kind}`}>

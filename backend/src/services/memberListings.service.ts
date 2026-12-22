@@ -1,4 +1,4 @@
-import type { AuthDb } from '../db/types';
+import type { AuthDb, Tx } from '../db/types';
 import {
   categoryIsActive,
   decide,
@@ -9,6 +9,7 @@ import {
   updateOwned,
   withdrawOwned
 } from '../models/memberListings.model';
+import { hasActiveMatch, lockListing } from '../models/matches.model';
 import type { MemberListingRow, Page } from '../models/memberListings.model';
 import type { MembershipRow } from '../models/memberships.model';
 import { HttpError } from '../utils/httpError';
@@ -76,6 +77,14 @@ export async function getOwnListing(db: AuthDb, kind: ListingKind, memberships: 
   return toDto((await ownRow(db, kind, memberships, id)).row);
 }
 
+// An accepted arrangement depends on both listings, so neither may change under it.
+async function refuseWhileActive(tx: Tx, kind: ListingKind, id: number): Promise<void> {
+  await lockListing(tx, kind, id);
+  if (await hasActiveMatch(tx, kind, id)) {
+    throw new HttpError(409, 'active_arrangement', 'Cancel the active arrangement before changing this.');
+  }
+}
+
 async function checkCategory(db: AuthDb, categoryId: number): Promise<void> {
   if (!(await categoryIsActive(db, categoryId))) {
     throw new HttpError(400, 'validation_error', 'categoryId must be a category.');
@@ -105,7 +114,11 @@ export async function editListing(
 ) {
   const { membershipId } = await ownRow(db, kind, memberships, id);
   await checkCategory(db, input.categoryId);
-  if (!(await updateOwned(db, kind, id, membershipId, input, toSqlDateTime(now)))) {
+  const updated = await db.transaction(async (tx) => {
+    await refuseWhileActive(tx, kind, id);
+    return updateOwned(tx, kind, id, membershipId, input, toSqlDateTime(now));
+  });
+  if (!updated) {
     throw withdrawn();
   }
   return getOwnListing(db, kind, memberships, id);
@@ -119,7 +132,11 @@ export async function withdrawListing(
   now: number
 ): Promise<void> {
   const { membershipId } = await ownRow(db, kind, memberships, id);
-  if (!(await withdrawOwned(db, kind, id, membershipId, toSqlDateTime(now)))) {
+  const done = await db.transaction(async (tx) => {
+    await refuseWhileActive(tx, kind, id);
+    return withdrawOwned(tx, kind, id, membershipId, toSqlDateTime(now));
+  });
+  if (!done) {
     throw withdrawn();
   }
 }
