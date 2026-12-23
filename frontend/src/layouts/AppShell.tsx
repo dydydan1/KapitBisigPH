@@ -1,6 +1,7 @@
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { isCoordinator, useAuth } from '../auth/authContext';
 import { ApiStatus } from '../components/ApiStatus';
+import { NotificationBell } from '../notifications/NotificationBell';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Home', end: true },
@@ -19,12 +20,7 @@ export function AppShell() {
       ? [
           { to: '/my', label: 'My listings', end: false },
           { to: '/matches', label: 'Arrangements', end: false },
-          ...(isCoordinator(state.session)
-            ? [
-                { to: '/moderation', label: 'Review', end: false },
-                { to: '/invitations', label: 'Invitations', end: false }
-              ]
-            : []),
+          ...(isCoordinator(state.session) ? [{ to: '/coordinator', label: 'Coordinator', end: false }] : []),
           { to: '/account', label: 'Account', end: false }
         ]
       : state.phase === 'signedOut'
@@ -64,6 +60,11 @@ export function AppShell() {
                   </NavLink>
                 </li>
               ))}
+              {state.phase === 'signedIn' ? (
+                <li>
+                  <NotificationBell />
+                </li>
+              ) : null}
             </ul>
           </nav>
         </div>

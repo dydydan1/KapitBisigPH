@@ -39,7 +39,9 @@ describe('the migration files in the repository', () => {
       '0010_create_sessions.sql',
       '0011_add_request_ownership.sql',
       '0012_add_offer_ownership.sql',
-      '0013_create_assistance_matches.sql'
+      '0013_create_assistance_matches.sql',
+      '0014_add_match_actors.sql',
+      '0015_create_notifications.sql'
     ]);
   });
 

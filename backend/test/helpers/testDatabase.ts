@@ -34,7 +34,7 @@ export async function resetTestDatabase(): Promise<{ handle: DbHandle; fixtures:
   const connection = await createConnection(toConnectionOptions(target));
   try {
     await connection.query(
-      'DROP TABLE IF EXISTS assistance_matches, assistance_offers, assistance_requests, sessions, invitations, community_members, user_profiles, users, categories, communities, schema_migrations'
+      'DROP TABLE IF EXISTS notifications, assistance_matches, assistance_offers, assistance_requests, sessions, invitations, community_members, user_profiles, users, categories, communities, schema_migrations'
     );
     await applyMigrations(connection, readMigrations());
 

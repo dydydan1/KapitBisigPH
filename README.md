@@ -7,7 +7,7 @@ request, offer, match, acceptance, coordination, handover, confirmation.
 The product plan is `docs/KAPIT_BISIG_SYSTEM_PLAN.md`. It is the source of truth
 for scope. Do not overwrite it.
 
-## Status: Phase 6 (matching and handover, local only)
+## Status: Phase 8 (coordinator pages, local only)
 
 - Phase 1: runnable frontend shell and a backend with a health endpoint.
 - Phase 2: landing page and request and offer discovery pages.
@@ -17,6 +17,9 @@ for scope. Do not overwrite it.
 - Phase 5: members post, edit and withdraw requests and offers; coordinators review them.
 - Phase 6: members offer help on requests; accepted offers are tracked to a handover that
   both people confirm.
+- Phase 7: in-app notifications for offers, decisions, handover steps and submissions to review.
+- Phase 8: coordinator dashboard, read-only member directory, invitation search and community page.
+  Recent activity comes from record timestamps and is not an audit log. No new migration or grant.
 
 Everything runs on a local MySQL only (`kapitbisigph_dev` for development,
 `kapitbisigph_test` for automated tests). Nothing here connects to, migrates or
@@ -35,6 +38,10 @@ A member offers help by attaching one of their approved offers to an approved re
 same community. The request's owner accepts or declines. A request and an offer each have
 at most one active arrangement, and neither can be edited or withdrawn during it. Either
 person can cancel before completion. No contact details are shared.
+
+Notifications are in-app only, with fixed wording and no names or titles. They are written
+after the action is saved; a failure is logged and the API recreates missing ones from the
+last 24 hours at start-up and hourly.
 
 Not built yet: messaging, contact methods and
 consent, notifications, matching, geofencing, payments, and AI features.
@@ -163,9 +170,11 @@ Setup, on the local development database, after `npm run db:migrate`:
 4. For requests and offers, run `backend/grants/phase5_grants.sql` as an administrator
    (no new passwords).
 5. For matching and handover, run `backend/grants/phase6_grants.sql` the same way.
+6. For notifications, run `backend/grants/phase7_grants.sql` the same way.
 
 Rolling back (local databases only, never production): run the files in `backend/rollbacks/`
-by hand, from `0013` down to `0006`. `0013` deletes all matching history. `0010` to `0006` delete all account data. `0012` and `0011`
+by hand, from `0015` down to `0006`. `0015` deletes all notifications and `0013` all matching
+history. `0010` to `0006` delete all account data. `0012` and `0011`
 drop ownership, so withdrawn listings that were approved become public again. Nothing runs
 them for you.
 

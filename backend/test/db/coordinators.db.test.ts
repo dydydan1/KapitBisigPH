@@ -41,7 +41,7 @@ describe.skipIf(testTarget.status === 'skip')('owner coordinator changes and rol
     second = await connect(accountUrl('TEST_OWNER_DATABASE_URL'));
   });
   beforeEach(async () => {
-    for (const table of ['sessions', 'invitations', 'community_members', 'user_profiles', 'users']) {
+    for (const table of ['notifications', 'sessions', 'invitations', 'community_members', 'user_profiles', 'users']) {
       await admin.query(`DELETE FROM ${table}`);
     }
     await change('create', 'first@example.test');
@@ -130,7 +130,7 @@ describe.skipIf(testTarget.status === 'skip')('owner coordinator changes and rol
   });
 
   // Last, because it drops the account tables.
-  it('rolls back 0013 to 0006 without touching Phase 3, and migrates again', async () => {
+  it('rolls back 0015 to 0006 without touching Phase 3, and migrates again', async () => {
     const snapshot = async () => {
       const result: unknown[] = [];
       for (const table of ['communities', 'categories', 'assistance_requests', 'assistance_offers']) {
@@ -152,6 +152,6 @@ describe.skipIf(testTarget.status === 'skip')('owner coordinator changes and rol
     expect(tables).toHaveLength(5);
     expect(await snapshot()).toEqual(before);
     const result = await applyMigrations(admin, readMigrations());
-    expect(result.applied).toHaveLength(8);
+    expect(result.applied).toHaveLength(10);
   });
 });

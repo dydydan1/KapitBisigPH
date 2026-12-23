@@ -18,6 +18,7 @@ export function ReviewPage() {
   const listing = useApiResource((signal) => getJson<DataResponse<ReviewListing>>(path, signal), path);
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
+  const [asking, setAsking] = useState<'approve' | 'reject'>();
   const send = useSend();
   const navigate = useNavigate();
 
@@ -31,6 +32,7 @@ export function ReviewPage() {
       setError(describeFormError(failure));
       listing.reload();
     }
+    setAsking(undefined);
     setBusy(false);
   };
 
@@ -69,13 +71,23 @@ export function ReviewPage() {
                 This is your own submission, so another coordinator has to review it.
               </p>
             ) : (
-              <div className="flex gap-3">
-                <Button variant="primary" disabled={busy} onClick={() => void decide('approve', data.revision)}>
-                  Approve
-                </Button>
-                <Button disabled={busy} onClick={() => void decide('reject', data.revision)}>
-                  Reject
-                </Button>
+              <div className="flex flex-wrap items-center gap-3">
+                {asking ? (
+                  <>
+                    <p>{asking === 'approve' ? 'Approve it and make it public?' : 'Reject this submission?'}</p>
+                    <Button variant="primary" disabled={busy} onClick={() => void decide(asking, data.revision)}>
+                      Yes, {asking}
+                    </Button>
+                    <Button onClick={() => setAsking(undefined)}>Go back</Button>
+                  </>
+                ) : (
+                  <>
+                    <Button variant="primary" onClick={() => setAsking('approve')}>
+                      Approve
+                    </Button>
+                    <Button onClick={() => setAsking('reject')}>Reject</Button>
+                  </>
+                )}
               </div>
             )}
           </article>

@@ -6,6 +6,7 @@ import { loadEnvFile } from './config/loadEnvFile';
 import { loadRateLimitConfig } from './config/rateLimit';
 import { createAuthDb, createDb } from './db/pool';
 import type { AuthDbHandle, DbHandle } from './db/pool';
+import { repairNotifications } from './services/notifications.service';
 import { cleanUpSessions } from './services/sessions.service';
 
 // Load only the settings the API uses from the local .env file. Other lines in
@@ -38,8 +39,12 @@ let accounts: AuthDbHandle | undefined;
 if (authConfig) {
   accounts = createAuthDb(authConfig.databaseUrl);
   const db = accounts.db;
+  const repair = () =>
+    repairNotifications(db, Date.now()).catch((error: unknown) => console.error('Notification repair failed:', error));
+  void repair();
   setInterval(() => {
     cleanUpSessions(db, Date.now()).catch((error: unknown) => console.error('Session cleanup failed:', error));
+    void repair();
   }, 60 * 60_000).unref();
 } else {
   console.warn('AUTH_DATABASE_URL is not set, so sign-in is turned off.');

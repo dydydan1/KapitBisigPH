@@ -49,6 +49,7 @@ describe.skipIf(testTarget.status === 'skip')('migrations against the real datab
       { name: 'communities', engine: 'InnoDB' },
       { name: 'community_members', engine: 'InnoDB' },
       { name: 'invitations', engine: 'InnoDB' },
+      { name: 'notifications', engine: 'InnoDB' },
       { name: 'schema_migrations', engine: 'InnoDB' },
       { name: 'sessions', engine: 'InnoDB' },
       { name: 'user_profiles', engine: 'InnoDB' },

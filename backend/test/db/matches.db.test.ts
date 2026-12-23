@@ -100,7 +100,7 @@ describe.skipIf(testTarget.status === 'skip')('offers of help and handovers', ()
 
   beforeEach(async () => {
     await clear();
-    for (const table of ['sessions', 'invitations', 'community_members', 'user_profiles', 'users']) {
+    for (const table of ['notifications', 'sessions', 'invitations', 'community_members', 'user_profiles', 'users']) {
       await admin.query(`DELETE FROM ${table}`);
     }
     t = authApp(accountUrl('TEST_AUTH_DATABASE_URL'));

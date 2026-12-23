@@ -79,7 +79,7 @@ describe.skipIf(testTarget.status === 'skip')('member requests and offers, and c
   beforeEach(async () => {
     await admin.query('DELETE FROM assistance_requests WHERE owner_membership_id IS NOT NULL');
     await admin.query('DELETE FROM assistance_offers WHERE owner_membership_id IS NOT NULL');
-    for (const table of ['sessions', 'invitations', 'community_members', 'user_profiles', 'users']) {
+    for (const table of ['notifications', 'sessions', 'invitations', 'community_members', 'user_profiles', 'users']) {
       await admin.query(`DELETE FROM ${table}`);
     }
     t = authApp(accountUrl('TEST_AUTH_DATABASE_URL'));

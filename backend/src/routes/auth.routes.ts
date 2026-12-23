@@ -7,11 +7,13 @@ import {
   listInvitationsController,
   revokeInvitationController
 } from '../controllers/invitations.controller';
+import { dashboardController, memberListController } from '../controllers/dashboard.controller';
 import { asyncHandler } from '../middleware/asyncHandler';
 import { createAttemptLimiter } from '../middleware/attemptLimiter';
 import { requireCsrf, requireOrigin, requireSession } from '../middleware/session';
 import { createListingRouter } from './listings.routes';
 import { createMatchRouter } from './matches.routes';
+import { createNotificationRouter } from './notifications.routes';
 
 const noStore: RequestHandler = (_req, res, next) => {
   res.setHeader('Cache-Control', 'no-store');
@@ -44,7 +46,10 @@ export function createAuthRouter(context: AuthContext): Router {
     asyncHandler(createInvitationController(context, inviteLimiter))
   );
   router.post('/invitations/:invitationId/revoke', write, asyncHandler(revokeInvitationController(context)));
+  router.get('/communities/:communityId/dashboard', read, asyncHandler(dashboardController(context)));
+  router.get('/communities/:communityId/members', read, asyncHandler(memberListController(context)));
   router.use(createListingRouter(context, { read, write }));
   router.use(createMatchRouter(context, { read, write }));
+  router.use(createNotificationRouter(context, { read, write }));
   return router;
 }

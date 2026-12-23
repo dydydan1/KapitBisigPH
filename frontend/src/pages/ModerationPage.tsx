@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { useAuth } from '../auth/authContext';
 import { AsyncContent } from '../components/AsyncContent';
-import { FilterSelect } from '../components/FilterSelect';
+import { CoordinatorPage } from '../components/CoordinatorPage';
 import { Pagination } from '../components/Pagination';
 import { ReviewBadge } from '../components/ReviewBadge';
 import { TabLinks } from '../components/TabLinks';
@@ -18,45 +17,23 @@ const TABS = [
 ] as const;
 
 export function ModerationPage() {
-  const { state } = useAuth();
-  const [search, setSearch] = useSearchParams();
-  const communities =
-    state.phase === 'signedIn' ? state.session.memberships.filter((m) => m.role === 'coordinator') : [];
-  const community = communities.find((c) => c.communityId === search.get('community')) ?? communities[0];
-  const tab =
-    TABS.find((t) => t.kind === search.get('kind') && t.state === search.get('state')) ?? TABS[0];
-  if (!community) return null;
-  const link = (kind: string, queue: string, communityId: string) =>
-    `/moderation?community=${communityId}&kind=${kind}&state=${queue}`;
+  return <CoordinatorPage title="Review submissions">{(community) => <Review community={community} />}</CoordinatorPage>;
+}
+
+function Review({ community }: { community: Membership }) {
+  const [search] = useSearchParams();
+  const tab = TABS.find((t) => t.kind === search.get('kind') && t.state === search.get('state')) ?? TABS[0];
+  const link = (kind: string, queue: string) =>
+    `/moderation?community=${community.communityId}&kind=${kind}&state=${queue}`;
 
   return (
-    <section className="space-y-5">
-      <h1 className="text-2xl font-bold text-brand-900">Review submissions</h1>
-      {communities.length > 1 ? (
-        <div className="max-w-md">
-          <FilterSelect
-            label="Community"
-            value={community.communityId}
-            allLabel="Choose a community"
-            options={communities.map((c) => ({ id: c.communityId, label: c.communityName }))}
-            onChange={(value) => {
-              if (value !== 'all') setSearch({ community: value, kind: tab.kind, state: tab.state });
-            }}
-          />
-        </div>
-      ) : (
-        <p className="text-ink-muted">{community.communityName}</p>
-      )}
+    <>
       <TabLinks
         label="Review queues"
-        tabs={TABS.map((t) => ({
-          to: link(t.kind, t.state, community.communityId),
-          label: t.label,
-          active: t === tab
-        }))}
+        tabs={TABS.map((t) => ({ to: link(t.kind, t.state), label: t.label, active: t === tab }))}
       />
       <Queue key={`${community.communityId}:${tab.label}`} community={community} tab={tab} />
-    </section>
+    </>
   );
 }
 

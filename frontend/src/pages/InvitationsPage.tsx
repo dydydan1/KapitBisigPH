@@ -1,35 +1,49 @@
 import { useState } from 'react';
-import { useAuth } from '../auth/authContext';
 import { useSend } from '../auth/useSend';
 import { AsyncContent } from '../components/AsyncContent';
+import { Badge } from '../components/Badge';
 import { Button } from '../components/Button';
+import { CoordinatorPage } from '../components/CoordinatorPage';
 import { FilterSelect } from '../components/FilterSelect';
 import { Form } from '../components/Form';
 import { FormField } from '../components/FormField';
+import { Pagination } from '../components/Pagination';
+import { SearchField } from '../components/SearchField';
 import { useApiResource } from '../hooks/useApiResource';
+import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import { getJson } from '../services/apiClient';
 import { describeFormError } from '../services/formErrors';
-import type { DataResponse, Invitation, NewInvitation, SessionInfo } from '../types/api';
+import type { DataResponse, Invitation, ListResponse, NewInvitation } from '../types/api';
 
 export function InvitationsPage() {
-  const { state } = useAuth();
-  if (state.phase !== 'signedIn') return null;
-  return <Invitations session={state.session} />;
+  return (
+    <CoordinatorPage title="Invitations">
+      {(community) => <Invitations key={community.communityId} communityId={community.communityId} />}
+    </CoordinatorPage>
+  );
 }
 
-const STATUS_LABELS = { pending: 'Waiting', used: 'Used', revoked: 'Revoked', expired: 'Expired' } as const;
+const STATUS = {
+  pending: { label: 'Waiting', tone: 'accent' },
+  used: { label: 'Used', tone: 'success' },
+  revoked: { label: 'Revoked', tone: 'neutral' },
+  expired: { label: 'Expired', tone: 'neutral' }
+} as const;
 const formatDate = (value: string) => new Date(value).toLocaleDateString('en-PH', { dateStyle: 'medium' });
 
-function Invitations({ session }: { session: SessionInfo }) {
-  const communities = session.memberships.filter((membership) => membership.role === 'coordinator');
-  const [chosen, setChosen] = useState(communities[0]?.communityId ?? '');
-  const communityId = communities.some((c) => c.communityId === chosen) ? chosen : (communities[0]?.communityId ?? '');
+function Invitations({ communityId }: { communityId: string }) {
   const [email, setEmail] = useState('');
   const [created, setCreated] = useState<NewInvitation>();
   const [error, setError] = useState<string>();
+  const [confirming, setConfirming] = useState<string>();
+  const [search, setSearch] = useState('');
+  const [status, setStatus] = useState('all');
+  const [page, setPage] = useState(1);
+  const q = useDebouncedValue(search.trim());
+  const query = new URLSearchParams({ page: String(page), ...(q && { q }), ...(status !== 'all' && { status }) });
   const list = useApiResource(
-    (signal) => getJson<DataResponse<Invitation[]>>(`/communities/${communityId}/invitations`, signal),
-    communityId
+    (signal) => getJson<ListResponse<Invitation>>(`/communities/${communityId}/invitations?${query}`, signal),
+    query.toString()
   );
 
   const send = useSend();
@@ -39,6 +53,7 @@ function Invitations({ session }: { session: SessionInfo }) {
     try {
       await send(`/invitations/${id}/revoke`, {});
       if (created?.id === id) setCreated(undefined);
+      setConfirming(undefined);
     } catch (failure) {
       setError(describeFormError(failure));
     }
@@ -46,24 +61,8 @@ function Invitations({ session }: { session: SessionInfo }) {
   };
 
   return (
-    <section className="space-y-6">
-      <h1 className="text-2xl font-bold text-brand-900">Invitations</h1>
+    <>
       <div className="max-w-md space-y-4">
-        {communities.length > 1 ? (
-          <FilterSelect
-            label="Community"
-            value={communityId}
-            allLabel="Choose a community"
-            options={communities.map((c) => ({ id: c.communityId, label: c.communityName }))}
-            onChange={(value) => {
-              if (value === 'all') return;
-              setChosen(value);
-              setCreated(undefined);
-            }}
-          />
-        ) : (
-          <p className="text-ink-muted">{communities[0]?.communityName}</p>
-        )}
         <Form
           submitLabel="Create invitation"
           onSubmit={async () => {
@@ -97,34 +96,71 @@ function Invitations({ session }: { session: SessionInfo }) {
       </div>
 
       <h2 className="text-lg font-semibold text-brand-900">Sent so far</h2>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <SearchField
+          label="Search by email"
+          value={search}
+          onChange={(value) => {
+            setSearch(value);
+            setPage(1);
+          }}
+        />
+        <FilterSelect
+          label="Status"
+          value={status}
+          allLabel="All statuses"
+          options={Object.entries(STATUS).map(([id, { label }]) => ({ id, label }))}
+          onChange={(value) => {
+            setStatus(value);
+            setPage(1);
+          }}
+        />
+      </div>
       {error ? (
         <p role="alert" className="text-danger">
           {error}
         </p>
       ) : null}
       <AsyncContent state={list.state} onRetry={list.reload} loadingLabel="Loading invitations">
-        {({ data }) =>
+        {({ data, page: pageInfo }) =>
           data.length === 0 ? (
-            <p className="text-ink-muted">No invitations yet.</p>
+            <p className="text-ink-muted">{q || status !== 'all' ? 'No invitations match.' : 'No invitations yet.'}</p>
           ) : (
-            <ul className="divide-y divide-brand-100 rounded-lg border border-brand-100 bg-surface">
-              {data.map((invitation) => (
-                <li key={invitation.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-                  <div className="min-w-0">
-                    <p className="break-all font-medium">{invitation.email}</p>
-                    <p className="text-sm text-ink-muted">
-                      {STATUS_LABELS[invitation.status]}. Created {formatDate(invitation.createdAt)}.
-                    </p>
-                  </div>
-                  {invitation.status === 'pending' ? (
-                    <Button onClick={() => void revoke(invitation.id)}>Revoke</Button>
-                  ) : null}
-                </li>
-              ))}
-            </ul>
+            <>
+              <ul className="divide-y divide-brand-100 rounded-lg border border-brand-100 bg-surface">
+                {data.map((invitation) => (
+                  <li key={invitation.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+                    <div className="min-w-0">
+                      <p className="break-all font-medium">{invitation.email}</p>
+                      <Badge tone={STATUS[invitation.status].tone}>{STATUS[invitation.status].label}</Badge>
+                      <p className="text-sm text-ink-muted">
+                        Created {formatDate(invitation.createdAt)}.{' '}
+                        {invitation.usedAt
+                          ? `Used ${formatDate(invitation.usedAt)}.`
+                          : invitation.revokedAt
+                            ? `Revoked ${formatDate(invitation.revokedAt)}.`
+                            : `${invitation.status === 'expired' ? 'Expired' : 'Expires'} ${formatDate(invitation.expiresAt)}.`}
+                      </p>
+                    </div>
+                    {invitation.status !== 'pending' ? null : confirming === invitation.id ? (
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-sm">Revoke this invitation?</span>
+                        <Button variant="primary" onClick={() => void revoke(invitation.id)}>
+                          Yes, revoke
+                        </Button>
+                        <Button onClick={() => setConfirming(undefined)}>Keep it</Button>
+                      </div>
+                    ) : (
+                      <Button onClick={() => setConfirming(invitation.id)}>Revoke</Button>
+                    )}
+                  </li>
+                ))}
+              </ul>
+              <Pagination pageInfo={pageInfo} onPageChange={setPage} />
+            </>
           )
         }
       </AsyncContent>
-    </section>
+    </>
   );
 }

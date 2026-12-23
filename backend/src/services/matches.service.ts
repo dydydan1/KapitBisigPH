@@ -13,6 +13,7 @@ import {
 import type { MatchRow, MatchStatus } from '../models/matches.model';
 import type { MembershipRow } from '../models/memberships.model';
 import { HttpError } from '../utils/httpError';
+import { notifyMatch } from './notifications.service';
 import { toSqlDateTime } from './tokens';
 
 export const MATCH_ACTIONS = ['accept', 'decline', 'withdraw', 'start', 'confirm', 'cancel'] as const;
@@ -149,6 +150,7 @@ export async function submitOffer(
     if (isDuplicateKey(error)) throw conflict('duplicate', 'You already have an open offer on this request.');
     throw error;
   }
+  await notifyMatch(db, id);
   return getMatch(db, memberships, id);
 }
 
@@ -182,6 +184,7 @@ export async function actOnMatch(
     if (!rule.from.includes(row.status)) {
       throw conflict('invalid_state', 'That step is not possible now. Reload to see the current status.');
     }
+    const actor = side === 'requester' ? found.requester_membership_id : found.helper_membership_id;
     const change = (changes: Record<string, string | number>) => updateMatch(tx, id, { ...changes, updated_at: at });
 
     switch (action) {
@@ -205,7 +208,7 @@ export async function actOnMatch(
         await change({ status: 'withdrawn' });
         break;
       case 'start':
-        await change({ status: 'in_progress', started_at: at });
+        await change({ status: 'in_progress', started_at: at, started_by_membership_id: actor });
         await setRequestStatus(tx, found.request_id, 'in-progress');
         break;
       case 'confirm': {
@@ -217,18 +220,18 @@ export async function actOnMatch(
         await change({
           [`${side}_confirmed_at`]: at,
           status: theirs ? 'completed' : 'awaiting_confirmation',
-          ...(theirs ? { completed_at: at } : {})
+          ...(theirs ? { completed_at: at, completed_by_membership_id: actor } : {})
         });
         if (theirs) await setRequestStatus(tx, found.request_id, 'completed');
         break;
       }
       case 'cancel': {
-        const canceller = side === 'requester' ? found.requester_membership_id : found.helper_membership_id;
-        await change({ status: 'cancelled', cancelled_at: at, cancelled_by_membership_id: canceller });
+        await change({ status: 'cancelled', cancelled_at: at, cancelled_by_membership_id: actor });
         await setRequestStatus(tx, found.request_id, 'published');
         break;
       }
     }
   });
+  await notifyMatch(db, id);
   return getMatch(db, memberships, id);
 }

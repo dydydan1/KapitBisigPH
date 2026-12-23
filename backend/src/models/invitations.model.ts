@@ -1,4 +1,5 @@
-import type { Db, Tx } from '../db/types';
+import type { Db, SqlParam, Tx } from '../db/types';
+import { escapeLike } from './likeEscape';
 
 export interface InvitationRow {
   id: number;
@@ -28,11 +29,46 @@ export async function findInvitationById(db: Db, id: number): Promise<Invitation
   return rows[0];
 }
 
-export function listInvitations(db: Db, communityId: number): Promise<InvitationRow[]> {
-  return db.query<InvitationRow>(
-    `SELECT ${COLUMNS} FROM invitations WHERE community_id = ? ORDER BY created_at DESC, id DESC LIMIT 100`,
-    [communityId]
+export type InvitationStatus = 'pending' | 'used' | 'revoked' | 'expired';
+
+// Must agree with statusOf() in the service.
+const OPEN = 'used_at IS NULL AND revoked_at IS NULL';
+const STATUS_SQL: Record<InvitationStatus, string> = {
+  used: 'used_at IS NOT NULL',
+  revoked: 'used_at IS NULL AND revoked_at IS NOT NULL',
+  expired: `${OPEN} AND expires_at <= ?`,
+  pending: `${OPEN} AND expires_at > ?`
+};
+
+export interface InvitationFilters {
+  search?: string;
+  status?: InvitationStatus;
+  now: string;
+  page: number;
+  pageSize: number;
+}
+
+export async function listInvitations(db: Db, communityId: number, filters: InvitationFilters) {
+  const conditions = ['community_id = ?'];
+  const params: SqlParam[] = [communityId];
+  if (filters.status) {
+    conditions.push(STATUS_SQL[filters.status]);
+    if (STATUS_SQL[filters.status].includes('?')) params.push(filters.now);
+  }
+  if (filters.search) {
+    conditions.push("email LIKE ? ESCAPE '!'");
+    params.push(`%${escapeLike(filters.search)}%`);
+  }
+  const from = `FROM invitations WHERE ${conditions.join(' AND ')}`;
+  // Both numbers were validated as whole numbers.
+  const limit = Math.trunc(filters.pageSize);
+  const offset = Math.trunc((filters.page - 1) * filters.pageSize);
+  const rows = await db.query<InvitationRow>(
+    `SELECT ${COLUMNS} ${from} ORDER BY created_at DESC, id DESC LIMIT ${limit} OFFSET ${offset}`,
+    params
   );
+  const counts = await db.query<{ total: number | string }>(`SELECT COUNT(*) AS total ${from}`, params);
+  return { rows, total: Number(counts[0]?.total ?? 0) };
 }
 
 export async function insertInvitation(

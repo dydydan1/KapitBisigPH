@@ -2,6 +2,8 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { RequireAuth } from '../auth/RequireAuth';
 import { AppShell } from '../layouts/AppShell';
 import { AccountPage } from '../pages/AccountPage';
+import { CommunityPage } from '../pages/CommunityPage';
+import { DashboardPage } from '../pages/DashboardPage';
 import { HelpPage } from '../pages/HelpPage';
 import { HomePage } from '../pages/HomePage';
 import { InvitationsPage } from '../pages/InvitationsPage';
@@ -9,7 +11,9 @@ import { ListingFormPage } from '../pages/ListingFormPage';
 import { MatchesPage } from '../pages/MatchesPage';
 import { MatchPage } from '../pages/MatchPage';
 import { ModerationPage } from '../pages/ModerationPage';
+import { MembersPage } from '../pages/MembersPage';
 import { MyListingsPage } from '../pages/MyListingsPage';
+import { NotificationsPage } from '../pages/NotificationsPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
 import { OfferDetailPage } from '../pages/OfferDetailPage';
 import { OffersPage } from '../pages/OffersPage';
@@ -34,6 +38,7 @@ export function AppRoutes() {
         <Route element={<RequireAuth />}>
           <Route path="account" element={<AccountPage />} />
           <Route path="requests/:requestId/help" element={<HelpPage />} />
+          <Route path="notifications" element={<NotificationsPage />} />
           <Route path="matches" element={<MatchesPage />} />
           <Route path="matches/:matchId" element={<MatchPage />} />
           <Route path="my" element={<Navigate to="/my/requests" replace />} />
@@ -46,6 +51,9 @@ export function AppRoutes() {
           ))}
         </Route>
         <Route element={<RequireAuth role="coordinator" />}>
+          <Route path="coordinator" element={<DashboardPage />} />
+          <Route path="coordinator/members" element={<MembersPage />} />
+          <Route path="coordinator/community" element={<CommunityPage />} />
           <Route path="invitations" element={<InvitationsPage />} />
           <Route path="moderation" element={<ModerationPage />} />
           <Route path="moderation/:communityId/:kind/:listingId" element={<ReviewPage />} />

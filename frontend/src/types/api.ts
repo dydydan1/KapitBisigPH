@@ -84,6 +84,8 @@ export interface Invitation {
   status: 'pending' | 'used' | 'revoked' | 'expired';
   createdAt: string;
   expiresAt: string;
+  usedAt: string | null;
+  revokedAt: string | null;
 }
 
 export interface NewInvitation {
@@ -152,4 +154,40 @@ export interface Match {
   completedAt: string | null;
   cancelledAt: string | null;
   cancelledBy: 'requester' | 'helper' | null;
+}
+
+export interface AppNotification {
+  id: string;
+  communityId: string;
+  type: string;
+  title: string;
+  message: string;
+  entityType: 'match' | 'request' | 'offer';
+  entityId: string;
+  createdAt: string;
+  readAt: string | null;
+}
+
+export interface Dashboard {
+  community: { id: string; name: string; city: string; province: string };
+  counts: {
+    members: number;
+    coordinators: number;
+    pendingRequests: number;
+    pendingOffers: number;
+    approvedRequests: number;
+    approvedOffers: number;
+    activeMatches: number;
+    completedHandovers: number;
+  };
+  activity: { type: string; title: string | null; at: string }[];
+}
+
+export interface CommunityMember {
+  id: string;
+  displayName: string;
+  role: 'member' | 'coordinator';
+  status: 'active' | 'revoked';
+  joinedAt: string;
+  statusChangedAt: string | null;
 }

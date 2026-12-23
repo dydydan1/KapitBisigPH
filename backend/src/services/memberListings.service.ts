@@ -14,6 +14,7 @@ import type { MemberListingRow, Page } from '../models/memberListings.model';
 import type { MembershipRow } from '../models/memberships.model';
 import { HttpError } from '../utils/httpError';
 import type { ListingInput, ListingKind } from '../utils/validation';
+import { notifyReview } from './notifications.service';
 import { toSqlDateTime } from './tokens';
 
 const notFound = () => new HttpError(404, 'not_found', 'This could not be found.');
@@ -101,6 +102,7 @@ export async function createListing(
   await checkCategory(db, input.categoryId);
   const owner = { membershipId: membership.id, communityId: membership.community_id };
   const id = await insertListing(db, kind, input, owner, toSqlDateTime(now));
+  await notifyReview(db, kind, id);
   return getOwnListing(db, kind, [membership], id);
 }
 
@@ -121,6 +123,7 @@ export async function editListing(
   if (!updated) {
     throw withdrawn();
   }
+  await notifyReview(db, kind, id);
   return getOwnListing(db, kind, memberships, id);
 }
 

@@ -8,7 +8,7 @@ import {
   revokeInvitation
 } from '../services/invitations.service';
 import { HttpError } from '../utils/httpError';
-import { parseDetailId, parseEmail } from '../utils/validation';
+import { optionalChoice, optionalSearch, parseDetailId, parseEmail, parsePagination } from '../utils/validation';
 import type { AuthContext } from './auth.controller';
 
 function idParam(value: unknown): number {
@@ -31,7 +31,12 @@ export const createInvitationController =
 
 export const listInvitationsController = (context: AuthContext) => async (req: Request, res: Response) => {
   const membership = coordinatorMembership(sessionOf(res).memberships, idParam(req.params.communityId));
-  res.json({ data: await getInvitations(context.db, membership.community_id, context.now()) });
+  const filters = {
+    ...parsePagination(req.query),
+    search: optionalSearch(req.query.q),
+    status: optionalChoice(req.query.status, 'status', ['pending', 'used', 'revoked', 'expired'] as const)
+  };
+  res.json(await getInvitations(context.db, membership.community_id, filters, context.now()));
 };
 
 export const revokeInvitationController = (context: AuthContext) => async (req: Request, res: Response) => {
