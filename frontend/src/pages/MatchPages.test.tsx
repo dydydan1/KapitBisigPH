@@ -10,7 +10,7 @@ const match = (side: Match['side'], status: MatchStatus, over: Partial<Match> = 
   status,
   available: true,
   communityName: 'Sample Barangay',
-  requesterName: 'Ana',
+  requesterId: '1', helperId: '2', requesterName: 'Ana',
   helperName: 'Ben',
   request: { id: '1', title: 'Rice', description: 'Rice', quantity: null },
   offer: { id: '1', title: 'Rice', description: 'Rice', availability: 'Weekends', quantityLimit: null },

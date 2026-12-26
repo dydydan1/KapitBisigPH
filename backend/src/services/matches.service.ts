@@ -59,6 +59,8 @@ function toDto(row: MatchRow, side: Side) {
     status: row.status,
     available: Boolean(row.still_available),
     communityName: row.community_name,
+    requesterId: String(row.requester_membership_id),
+    helperId: String(row.helper_membership_id),
     requesterName: row.requester_name,
     helperName: row.helper_name,
     request: {

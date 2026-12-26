@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useSend } from '../auth/useSend';
 import { AsyncContent } from '../components/AsyncContent';
+import { Avatar, memberPhoto } from '../components/Avatar';
 import { Button } from '../components/Button';
 import { DetailList } from '../components/DetailList';
 import { MatchBadge } from '../components/MatchBadge';
@@ -44,6 +45,13 @@ export function matchActions(match: Match): Action[] {
 }
 
 const when = (value: string) => new Date(value).toLocaleString();
+
+const Person = ({ name, id }: { name: string; id: string }) => (
+  <span className="flex items-center gap-2">
+    <Avatar name={name} src={memberPhoto(id)} />
+    {name}
+  </span>
+);
 
 export function MatchPage() {
   const { matchId = '' } = useParams();
@@ -107,8 +115,8 @@ export function MatchPage() {
               <div className="rounded-lg border border-brand-100 bg-surface p-4">
                 <DetailList
                   items={[
-                    { label: 'Asking for help', value: match.requesterName },
-                    { label: 'Offering help', value: match.helperName },
+                    { label: 'Asking for help', value: <Person name={match.requesterName} id={match.requesterId} /> },
+                    { label: 'Offering help', value: <Person name={match.helperName} id={match.helperId} /> },
                     { label: 'Community', value: match.communityName },
                     ...(match.request.quantity ? [{ label: 'Quantity', value: match.request.quantity }] : []),
                     { label: 'Offer', value: match.offer.title },

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { AsyncContent } from '../components/AsyncContent';
+import { Avatar, memberPhoto } from '../components/Avatar';
 import { Badge } from '../components/Badge';
 import { CoordinatorPage } from '../components/CoordinatorPage';
 import { FilterSelect } from '../components/FilterSelect';
@@ -71,7 +72,8 @@ function Directory({ communityId }: { communityId: string }) {
               <ul className="divide-y divide-brand-100 rounded-lg border border-brand-100 bg-surface">
                 {data.map((member) => (
                   <li key={member.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
-                    <div className="min-w-0">
+                    <Avatar name={member.displayName} src={memberPhoto(member.id)} />
+                    <div className="min-w-0 flex-1">
                       <p className="break-words font-medium">{member.displayName}</p>
                       <p className="text-sm text-ink-muted">
                         Joined {new Date(member.joinedAt).toLocaleDateString('en-PH', { dateStyle: 'medium' })}

@@ -41,7 +41,8 @@ describe('the migration files in the repository', () => {
       '0012_add_offer_ownership.sql',
       '0013_create_assistance_matches.sql',
       '0014_add_match_actors.sql',
-      '0015_create_notifications.sql'
+      '0015_create_notifications.sql',
+      '0016_create_profile_photos.sql'
     ]);
   });
 

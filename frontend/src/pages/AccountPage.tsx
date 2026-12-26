@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { isCoordinator, useAuth } from '../auth/authContext';
 import { Badge } from '../components/Badge';
 import { Button } from '../components/Button';
+import { ProfilePhoto } from '../components/ProfilePhoto';
 import { ThemeSelect } from '../components/ThemeSelect';
 
 const ROLE_LABELS = { member: 'Member', coordinator: 'Coordinator' } as const;
@@ -18,15 +19,6 @@ const COORDINATOR_SHORTCUT = {
   text: 'Review posts, invite people and see your community.'
 };
 
-const initials = (name: string) =>
-  name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((word) => Array.from(word)[0])
-    .join('')
-    .toUpperCase();
-
 const CARD = 'rounded-lg border border-brand-100 bg-surface';
 
 export function AccountPage() {
@@ -38,17 +30,12 @@ export function AccountPage() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
-      <header className={`${CARD} flex items-center gap-4 p-5`}>
-        <span
-          aria-hidden="true"
-          className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-brand-100 text-xl font-bold text-brand-900"
-        >
-          {initials(user.displayName)}
-        </span>
+      <header className={`${CARD} space-y-4 p-5`}>
         <div className="min-w-0">
           <h1 className="break-words text-2xl font-bold text-brand-900">{user.displayName}</h1>
           <p className="break-words text-ink-muted">{user.email}</p>
         </div>
+        <ProfilePhoto name={user.displayName} />
       </header>
 
       <section aria-labelledby="communities" className="space-y-2">

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AsyncContent } from '../components/AsyncContent';
+import { Avatar, memberPhoto } from '../components/Avatar';
 import { MatchBadge } from '../components/MatchBadge';
 import { Pagination } from '../components/Pagination';
 import { useApiResource } from '../hooks/useApiResource';
@@ -33,7 +34,11 @@ export function MatchesPage() {
               <ul className="divide-y divide-brand-100 rounded-lg border border-brand-100 bg-surface">
                 {data.map((match) => (
                   <li key={match.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
-                    <div className="min-w-0">
+                    <Avatar
+                      name={match.side === 'requester' ? match.helperName : match.requesterName}
+                      src={memberPhoto(match.side === 'requester' ? match.helperId : match.requesterId)}
+                    />
+                    <div className="min-w-0 flex-1">
                       <Link to={`/matches/${match.id}`} className="break-words font-medium text-brand-700 underline">
                         {match.request.title}
                       </Link>

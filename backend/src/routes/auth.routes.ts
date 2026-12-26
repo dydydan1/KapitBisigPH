@@ -14,6 +14,7 @@ import { requireCsrf, requireOrigin, requireSession } from '../middleware/sessio
 import { createListingRouter } from './listings.routes';
 import { createMatchRouter } from './matches.routes';
 import { createNotificationRouter } from './notifications.routes';
+import { createPhotoRouter } from './photos.routes';
 
 const noStore: RequestHandler = (_req, res, next) => {
   res.setHeader('Cache-Control', 'no-store');
@@ -51,5 +52,6 @@ export function createAuthRouter(context: AuthContext): Router {
   router.use(createListingRouter(context, { read, write }));
   router.use(createMatchRouter(context, { read, write }));
   router.use(createNotificationRouter(context, { read, write }));
+  router.use(createPhotoRouter(context, { read, write }));
   return router;
 }

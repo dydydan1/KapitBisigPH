@@ -84,6 +84,7 @@ describe.skipIf(testTarget.status === 'skip')('offers of help and handovers', ()
   }
 
   const clear = async () => {
+    await admin.query('DELETE FROM profile_photos');
     await admin.query('DELETE FROM assistance_matches');
     await admin.query('DELETE FROM assistance_requests WHERE owner_membership_id IS NOT NULL');
     await admin.query('DELETE FROM assistance_offers WHERE owner_membership_id IS NOT NULL');
@@ -263,6 +264,32 @@ describe.skipIf(testTarget.status === 'skip')('offers of help and handovers', ()
     );
     await get(helper, `/matches/eligible/${requestId}`).expect(409);
     await submit(helper, requestId, offerId).expect(409);
+  });
+
+  it('shows a profile photo to the same community only', async () => {
+    const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 0xff, 0xd9]);
+    const upload = (who: Signed, image: Buffer) => post(who, '/profile/photo', { image: image.toString('base64') });
+    const { id } = await pending();
+    const match = (await get(owner, `/matches/${id}`).expect(200)).body.data;
+
+    await get(owner, '/profile/photo').expect(404);
+    await upload(owner, Buffer.from('<svg onload=alert(1)>')).expect(400);
+    await upload(owner, Buffer.concat([jpeg, Buffer.from('Exif\0\0gps')])).expect(400);
+    await upload(owner, Buffer.concat([jpeg, Buffer.alloc(61 * 1024)])).expect(400);
+    await upload(owner, Buffer.from(jpeg).fill(9, 4, 5)).expect(204);
+    await upload(owner, jpeg).expect(204);
+
+    const seen = await get(helper, `/members/${match.requesterId}/photo`).expect(200);
+    expect(seen.headers['content-type']).toBe('image/jpeg');
+    expect(seen.headers['x-content-type-options']).toBe('nosniff');
+    expect(seen.body).toEqual(jpeg);
+    await get(outsider, `/members/${match.requesterId}/photo`).expect(404);
+    await request(t.app).get(`/api/v1/members/${match.requesterId}/photo`).expect(401);
+    // No CSRF token, no change.
+    await t.post('/profile/photo/remove').set('Cookie', owner.cookie).expect(403);
+
+    await post(owner, '/profile/photo/remove').expect(204);
+    await get(helper, `/members/${match.requesterId}/photo`).expect(404);
   });
 
   it('cannot accept once the offer was taken back', async () => {

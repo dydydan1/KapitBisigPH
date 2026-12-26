@@ -142,6 +142,8 @@ export interface Match {
   status: MatchStatus;
   available: boolean;
   communityName: string;
+  requesterId: string;
+  helperId: string;
   requesterName: string;
   helperName: string;
   request: { id: string; title: string; description: string; quantity: string | null };
