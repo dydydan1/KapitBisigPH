@@ -19,6 +19,7 @@ for scope. Do not overwrite it.
   both people confirm.
 - Phase 7: in-app notifications for offers, decisions, handover steps and submissions to review.
 - Phase 8: coordinator dashboard, read-only member directory, invitation search and community page.
+- Pilot testing: fixes for ended sessions and removed members, dark mode, and a new Account page.
   Recent activity comes from record timestamps and is not an audit log. No new migration or grant.
 
 Everything runs on a local MySQL only (`kapitbisigph_dev` for development,

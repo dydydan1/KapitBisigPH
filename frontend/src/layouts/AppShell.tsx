@@ -1,6 +1,7 @@
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { isCoordinator, useAuth } from '../auth/authContext';
 import { ApiStatus } from '../components/ApiStatus';
+import { ThemeToggle } from '../components/ThemeToggle';
 import { NotificationBell } from '../notifications/NotificationBell';
 
 const NAV_ITEMS = [
@@ -40,7 +41,7 @@ export function AppShell() {
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 py-3">
           <Link to="/" className="flex items-center gap-2 text-lg font-semibold text-brand-700">
             {/* Decorative: the name next to it already says what this is. */}
-            <img src="/logo-mark.png" alt="" width={40} height={40} className="h-10 w-10" />
+            <img src="/logo-mark.png" alt="" width={40} height={40} className="h-10 w-10 rounded-md" />
             Kapit-Bisig PH
           </Link>
           <nav aria-label="Main">
@@ -65,6 +66,9 @@ export function AppShell() {
                   <NotificationBell />
                 </li>
               ) : null}
+              <li>
+                <ThemeToggle />
+              </li>
             </ul>
           </nav>
         </div>

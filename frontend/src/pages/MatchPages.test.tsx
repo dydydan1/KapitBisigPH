@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Match, MatchStatus } from '../types/api';
+import { ApiError, needsSessionCheck } from '../services/apiClient';
+import { refusalReason } from './HelpPage';
 import { matchActions } from './MatchPage';
 
 const match = (side: Match['side'], status: MatchStatus, over: Partial<Match> = {}): Match => ({
@@ -44,5 +46,24 @@ describe('actions on an arrangement', () => {
     for (const status of ['completed', 'cancelled', 'declined', 'withdrawn'] as const) {
       expect(names(match('requester', status))).toEqual([]);
     }
+  });
+});
+
+describe('a refused offer of help', () => {
+  it('says why', () => {
+    expect(refusalReason(new ApiError(409, 'unavailable', ''))).toContain('sample');
+    expect(refusalReason(new ApiError(403, 'own_request', ''))).toContain('your own request');
+    expect(refusalReason(new ApiError(404, 'not_found', ''))).toContain('your own community');
+  });
+});
+
+describe('a refused read or change', () => {
+  it('checks the session again only when it may have ended or changed', () => {
+    expect([401, 403, 404, 500].map((status) => needsSessionCheck(new ApiError(status, 'x', '')))).toEqual([
+      true,
+      true,
+      false,
+      false
+    ]);
   });
 });

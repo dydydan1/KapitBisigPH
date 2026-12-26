@@ -112,6 +112,8 @@ async function openRequest(tx: Tx, memberships: MembershipRow[], requestId: numb
   }
   // Sample requests have no owner, so nobody could answer.
   if (request.owner_membership_id === null || request.status !== 'published') throw unavailable();
+  // Nor could someone who has since been removed from the community.
+  if (!(await isActiveMember(tx, request.owner_membership_id))) throw unavailable();
   return { request, membership };
 }
 

@@ -14,6 +14,10 @@ export class ApiError extends Error {
   }
 }
 
+// A lost session or role changes what the screen may show, so the server is asked again.
+export const needsSessionCheck = (error: unknown): boolean =>
+  error instanceof ApiError && (error.status === 401 || error.status === 403);
+
 async function apiError(response: Response): Promise<ApiError> {
   const body = (await response.json().catch(() => null)) as ApiErrorBody | null;
   return new ApiError(

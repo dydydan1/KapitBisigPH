@@ -1,7 +1,7 @@
 export type ButtonVariant = 'primary' | 'secondary';
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
-  primary: 'bg-brand-700 text-white hover:bg-brand-900',
+  primary: 'bg-brand-700 text-surface hover:bg-brand-900',
   secondary: 'border border-brand-600 bg-surface text-brand-700 hover:bg-brand-50'
 };
 

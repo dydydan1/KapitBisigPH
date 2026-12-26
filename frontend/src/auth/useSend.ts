@@ -1,4 +1,4 @@
-import { ApiError, postJson } from '../services/apiClient';
+import { needsSessionCheck, postJson } from '../services/apiClient';
 import { useAuth } from './authContext';
 
 // State-changing requests for a signed-in page. A lost session or role changes what the
@@ -11,7 +11,7 @@ export function useSend() {
     try {
       return await postJson<T>(path, body, csrfToken, method);
     } catch (failure) {
-      if (failure instanceof ApiError && (failure.status === 401 || failure.status === 403)) await refresh();
+      if (needsSessionCheck(failure)) await refresh();
       throw failure;
     }
   };

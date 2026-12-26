@@ -45,7 +45,7 @@ const COMMUNITY_POINTS = [
 
 // Button-shaped link for the dark closing band, where the standard buttons would clash.
 const lightLinkClasses =
-  'inline-flex min-h-[44px] items-center justify-center rounded-md bg-white px-5 py-2 font-semibold text-brand-900 hover:bg-brand-50';
+  'inline-flex min-h-[44px] items-center justify-center rounded-md bg-white px-5 py-2 font-semibold text-band hover:bg-band-muted';
 
 export function HomePage() {
   const categories = useCategories();
@@ -67,8 +67,8 @@ export function HomePage() {
           </ButtonLink>
         </div>
         <p className="max-w-prose text-sm text-ink-muted">
-          This is an early preview. You can browse sample listings now. Accounts and posting are not
-          available yet.
+          Anyone can browse. To ask for or offer help, you need an invitation from your community
+          coordinator.
         </p>
       </section>
 
@@ -110,10 +110,10 @@ export function HomePage() {
         </ul>
       </section>
 
-      <section className="rounded-lg bg-brand-900 p-6 text-white">
+      <section className="rounded-lg bg-band p-6 text-white">
         <h2 className="text-2xl font-bold">Take a look around</h2>
-        <p className="mt-1 max-w-prose text-brand-100">
-          See how requests and offers will look. All listings in this preview are samples.
+        <p className="mt-1 max-w-prose text-band-muted">
+          See what neighbors are asking for and offering.
         </p>
         <div className="mt-4 flex flex-col gap-3 sm:flex-row">
           <Link to="/requests" className={lightLinkClasses}>

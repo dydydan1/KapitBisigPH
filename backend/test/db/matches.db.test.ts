@@ -255,6 +255,16 @@ describe.skipIf(testTarget.status === 'skip')('offers of help and handovers', ()
     await post(owner, `/my/requests/${requestId}/withdraw`).expect(204);
   });
 
+  it('takes no new offers once the requester has left the community', async () => {
+    const requestId = await listing(owner, 'requests');
+    const offerId = await listing(helper, 'offers');
+    await admin.query(
+      "UPDATE community_members SET membership_status = 'revoked' WHERE user_id = (SELECT id FROM users WHERE email = 'owner@example.test')"
+    );
+    await get(helper, `/matches/eligible/${requestId}`).expect(409);
+    await submit(helper, requestId, offerId).expect(409);
+  });
+
   it('cannot accept once the offer was taken back', async () => {
     const { offerId, id } = await pending();
     await post(helper, `/my/offers/${offerId}/withdraw`).expect(204);

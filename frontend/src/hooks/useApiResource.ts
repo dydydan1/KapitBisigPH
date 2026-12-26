@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ApiError } from '../services/apiClient';
+import { useAuth } from '../auth/authContext';
+import { ApiError, needsSessionCheck } from '../services/apiClient';
 
 export type AsyncState<T> =
   | { phase: 'loading' }
@@ -28,6 +29,7 @@ export function useApiResource<T>(
 ): { state: AsyncState<T>; reload: () => void } {
   const [state, setState] = useState<AsyncState<T>>({ phase: 'loading' });
   const [attempt, setAttempt] = useState(0);
+  const { refresh } = useAuth();
 
   useEffect(() => {
     const controller = new AbortController();
@@ -37,6 +39,8 @@ export function useApiResource<T>(
       .then((data) => setState({ phase: 'ready', data }))
       .catch((error: unknown) => {
         if (!controller.signal.aborted) {
+          // An ended session sends the person to sign in, not to a "Try again" that cannot work.
+          if (needsSessionCheck(error)) void refresh();
           setState({ phase: 'error', ...describeError(error) });
         }
       });

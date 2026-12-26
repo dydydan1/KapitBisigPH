@@ -3,6 +3,47 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    color-scheme: light;
+    --brand-50: 238 245 252;
+    --brand-100: 214 230 247;
+    --brand-500: 47 123 199;
+    --brand-600: 7 86 174;
+    --brand-700: 8 73 145;
+    --brand-900: 8 37 77;
+    --ink: 31 41 51;
+    --ink-muted: 82 96 109;
+    --surface: 255 255 255;
+    --surface-subtle: 245 247 250;
+    --accent-100: 255 241 194;
+    --accent-500: 250 170 13;
+    --accent-700: 122 75 0;
+    --success-100: 220 245 231;
+    --success-700: 20 98 58;
+    --danger: 188 30 45;
+  }
+
+  /* Set on <html> by src/theme.ts. */
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+    --brand-50: 22 41 74;
+    --brand-100: 37 58 92;
+    --brand-500: 75 147 221;
+    --brand-600: 106 169 234;
+    --brand-700: 140 194 247;
+    --brand-900: 217 233 251;
+    --ink: 230 235 241;
+    --ink-muted: 163 177 194;
+    --surface: 20 29 43;
+    --surface-subtle: 12 18 28;
+    --accent-100: 59 46 7;
+    --accent-500: 250 170 13;
+    --accent-700: 255 212 121;
+    --success-100: 15 51 34;
+    --success-700: 132 220 174;
+    --danger: 255 141 151;
+  }
+
   html {
     @apply bg-surface-subtle text-ink;
   }
@@ -13,6 +54,6 @@
 
   /* One visible focus style for every interactive element. */
   :focus-visible {
-    @apply outline-none ring-2 ring-brand-600 ring-offset-2;
+    @apply outline-none ring-2 ring-brand-600 ring-offset-2 ring-offset-surface;
   }
 }
